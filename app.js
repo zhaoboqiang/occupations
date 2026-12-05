@@ -12,7 +12,7 @@
   const SVG_NS = "http://www.w3.org/2000/svg";
   const ERA_H = 64, AXIS_H = 26, ROW_H = 26, BAR_H = 18, LANE_PAD = 10;
   const LABEL_FS = 11.5, ERA_FS = 13.5, K_MAX = 14;
-  const TICK_STEPS = [1, 2, 5, 10, 20, 25, 50, 100, 250, 500, 1000, 2000, 5000]; // 升序:取满足间距的最小步长
+  const TICK_STEPS = [1, 2, 5, 10, 20, 25, 50, 100, 250, 500, 1000, 2000, 5000, 10000]; // 升序:取满足间距的最小步长
   const REDUCE = !!window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   /* 配色(与 styles.css 保持一致) */
   const C = {
@@ -261,6 +261,7 @@
         }, bLabels);
       }
       it.gEl = g; it._label = label; it._cross = cross; it._cy = cy; it.hidden = false;
+      it._fill = alive ? onColor(c.color) : C.ink2; it._fs = LABEL_FS; it._inside = null; // 条内文字色;后两项随标签重建复位
       S.hits.push(it);
     }
     if (selected) selected.gEl.classList.add("sel"); // 重建后保留选中态
@@ -283,10 +284,12 @@
           lab.setAttribute("x", x);
           lab.setAttribute("text-anchor", anchor);
           if (halo) { lab.setAttribute("paint-order", "stroke"); lab.setAttribute("stroke", C.halo); lab.setAttribute("stroke-width", 3); lab.setAttribute("fill", C.ink2); }
-          it._lx = x; it._mode = mode; it._prev = row[i - 1] || null; it._next = next || null;
+          it._mode = mode; it._prev = row[i - 1] || null; it._next = next || null;
         });
       }
     }
+
+    S.rows = lanes.flatMap(ln => ln.rows); // 标签按行摆放:同一行内从左到右协调位置
     for (const e of S.eraTexts) {
       e.natName = e.name.getComputedTextLength() || 1;
       e.natNote = e.note.getComputedTextLength() || 1;
@@ -299,6 +302,8 @@
 
     /* 年份轴(吸底):刻度与游标 */
     const aLabels = el("g", { transform: `translate(${GUT} 0)` }, svgAxis); // 轴内局部坐标:仅做 GUT 平移
+    S.tickW = new Map();
+    S.tickProbe = el("text", { class: "tick", "font-size": 10, visibility: "hidden" }, aLabels); // 量测刻度文字的实际宽度用
     S.gTicks = el("g", {}, aLabels);
     S.cursor = el("g", { opacity: 0 }, aLabels);
     S.cursorLine = el("line", { y1: 0, y2: AXIS_H, stroke: C.accent, "stroke-width": 1, "stroke-opacity": 0.55 }, S.cursor);
@@ -311,16 +316,22 @@
   function drawTicks(u0, u1) {
     const g = S.gTicks;
     while (g.firstChild) g.removeChild(g.firstChild);
-    let lastX = -1e9, lastHalf = 0; // 上一个刻度的位置与半宽:相邻刻度文字不贴合
-    const labelW = y => { let w = 0; for (const ch of fmtYear(y)) w += ch.charCodeAt(0) > 0x2e7f ? 10 : 5.6; return w; };
-    const room = (fx, half) => fx - lastX >= lastHalf + half + 6;
+    let lastRight = -Infinity; // 上一个刻度文字的右端:相邻刻度文字之间至少留 6px
+    const labelW = y => { // 实测字宽并缓存:按字符数估算偏小时,相邻刻度会贴在一起
+      const s = fmtYear(y);
+      let w = S.tickW.get(s);
+      if (w == null) { S.tickProbe.textContent = s; w = S.tickProbe.getComputedTextLength(); S.tickW.set(s, w); }
+      return w;
+    };
+    const room = (fx, y) => { const half = labelW(y) / 2; return (fx - half < 2 ? fx - 3 : fx - half) >= lastRight + 6; }; // 按对齐边缘后的实际左端判断
     const tick = (fx, y) => {
-      const half = labelW(y) / 2;
+      const w = labelW(y), half = w / 2;
       let anchor = "middle", x = fx;
       if (fx - half < 2) { anchor = "start"; x = fx - 3; } // 贴左右边缘的刻度改为对齐边缘,不被卡片裁切
       else if (fx + half > S.WT - 2) { anchor = "end"; x = fx - 1; }
       el("line", { x1: fx, y1: 0, x2: fx, y2: 5, stroke: C.tick }, g);
       el("text", { class: "tick", x, y: AXIS_H - 9, "text-anchor": anchor, "font-size": 10, fill: C.muted }, g).textContent = fmtYear(y);
+      lastRight = anchor === "start" ? x + w : anchor === "end" ? x : x + half;
     };
     for (const e of S.eras) {
       const a = Math.max(u0, e.x1), b = Math.min(u1, e.x2);
@@ -332,14 +343,14 @@
       const yb = e.from + (b - e.x1) / (e.x2 - e.x1) * (e.to - e.from);
       let n = 0;
       for (let y = Math.ceil(ya / step - 1e-9) * step; y <= yb + 1e-9; y += step) {
-        const fx = xOf(y) * view.k + view.tx, half = labelW(y) / 2;
-        if (!room(fx, half)) continue;
-        lastX = fx; lastHalf = half; n++;
+        const fx = xOf(y) * view.k + view.tx;
+        if (!room(fx, y)) continue;
+        n++;
         tick(fx, y);
       }
       if (!n && visW >= 44) { // 被压缩到放不下整步长的时代:只标一个中点年份
-        const ym = Math.round((ya + yb) / 2), fx = xOf(ym) * view.k + view.tx, half = labelW(ym) / 2;
-        if (room(fx, half)) { lastX = fx; lastHalf = half; tick(fx, ym); }
+        const ym = Math.round((ya + yb) / 2), fx = xOf(ym) * view.k + view.tx;
+        if (room(fx, ym)) tick(fx, ym);
       }
     }
   }
@@ -373,34 +384,47 @@
       }
       for (const t of [e.note, e.yr]) { t.setAttribute("display", sub ? "inline" : "none"); t.setAttribute("x", sx); }
     }
+    const style = (it, inside) => { // 标签在条内与条外之间换位时同步换样式:条内按底色取对比色,条外用墨色加浅色描边
+      if (it._inside === inside) return;
+      it._inside = inside;
+      const lab = it._label;
+      if (inside) for (const a of ["paint-order", "stroke", "stroke-width"]) lab.removeAttribute(a);
+      else { lab.setAttribute("paint-order", "stroke"); lab.setAttribute("stroke", C.halo); lab.setAttribute("stroke-width", 3); }
+      lab.setAttribute("fill", inside ? it._fill : C.ink2);
+    };
     for (const it of S.hits) {
       const bl = it.x1 * view.k + view.tx, br = it.x2 * view.k + view.tx;
-      let L = 0, fs = LABEL_FS, show = true;
-      if (it._mode === "in") {
-        if (br < 6) show = false; // 条已整体移出视图左侧
-        else {
-          const left = Math.max(bl, 0);
-          L = Math.max(it._lx * view.k + view.tx, left + 7); // 起点早于视图的长条,标签钳到可见左缘
-          const avail = br - left - 14; // 可见部分两侧各留 7px
-          if (avail < it._natW) { // 放不下标签:按可见宽度缩字号,仍放不下则不显示
-            fs = Math.max(8.5, LABEL_FS * avail / it._natW);
-            if (it._natW * fs / LABEL_FS > avail) show = false;
-          }
-        }
-      } else {
-        L = it._lx * view.k + view.tx;
-        const l0 = it._mode === "left" ? L - it._natW : L, r0 = l0 + it._natW;
-        show = l0 <= WT - 2 && r0 >= 2;
-        // 外置标签压到相邻条上时先隐藏,放大到放得下再显示
-        if (show && it._mode === "right" && it._next && r0 > it._next.x1 * view.k + view.tx + 2) show = false;
-        if (show && it._mode === "left" && it._prev && l0 < it._prev.x2 * view.k + view.tx - 2) show = false;
-      }
-      it._label.setAttribute("display", show ? "inline" : "none");
-      if (show) {
-        it._label.setAttribute("x", L);
+      if (it._cross) it._cross.setAttribute("transform", `translate(${br} ${it._cy})`);
+      it._label.setAttribute("display", "none");
+      const left = Math.max(bl, 0), right = Math.min(br, WT), pad = Math.max(7, 0.82 * view.k), avail = right - left - pad * 2; // 条内两侧留白:随圆角的横向拉伸略增;被视图边缘截断的条只算可见部分
+      // 条内:可见部分放得下就放在条内(建图时太短、放大后够长的条同样适用);建图时放在条内的,可见部分变短后先缩字号
+      const fs = avail >= it._natW + 14 ? LABEL_FS : it._mode === "in" ? Math.min(LABEL_FS, Math.max(8.5, LABEL_FS * avail / it._natW)) : 0;
+      it._in = br >= 6 && bl <= WT && !!fs && it._natW * fs / LABEL_FS <= avail;
+      if (it._in) {
+        style(it, true);
+        it._label.setAttribute("display", "inline");
+        it._label.setAttribute("text-anchor", "start");
+        it._label.setAttribute("x", left + pad); // 起点早于视图的长条,标签钳到可见左缘
         if (it._fs !== fs) { it._fs = fs; it._label.setAttribute("font-size", fs.toFixed(2)); }
       }
-      if (it._cross) it._cross.setAttribute("transform", `translate(${br} ${it._cy})`);
+    }
+    // 外置标签:先放在 build() 选定的一侧;该侧在当前缩放下放不下(压到相邻条或超出绘图区)就换到另一侧,两侧都不行则隐藏
+    for (const row of S.rows) {
+      let taken = -Infinity; // 前一条右侧标签的右端:同一间隙里的左侧标签要让开
+      for (const it of row) {
+        if (it._in) { taken = -Infinity; continue; }
+        const w = it._natW, bl = it.x1 * view.k + view.tx, br = it.x2 * view.k + view.tx, p = it._prev, n = it._next;
+        const r0 = br + 7 + w, l0 = bl - 7 - w;
+        const okR = br + 7 >= 0 && r0 <= WT - 2 && (!n || r0 <= n.x1 * view.k + view.tx - 1);
+        const okL = l0 >= 0 && l0 >= taken && bl - 7 <= WT - 2 && (!p || l0 >= p.x2 * view.k + view.tx + 1);
+        const right = it._mode === "left" ? !okL && okR : okR;
+        it._label.setAttribute("display", okR || okL ? "inline" : "none");
+        if (!okR && !okL) { taken = -Infinity; continue; }
+        it._label.setAttribute("text-anchor", right ? "start" : "end");
+        it._label.setAttribute("x", right ? br + 7 : bl - 7);
+        style(it, false);
+        taken = right ? r0 + 4 : -Infinity;
+      }
     }
     $("#kLabel").textContent = Math.round(view.k * 10) / 10 + "×";
     // 预设按钮的选中态
@@ -578,8 +602,8 @@
   function matches(it) {
     if (!catOn.has(it.c)) return false;
     if (region !== "all" && it.g !== region) return false;
-    if (mode === "extinct" && it.d != null) return false;
-    if (mode === "alive" && it.d == null) return false;
+    if (mode === "extinct" && it.d == null) return false;
+    if (mode === "alive" && it.d != null) return false;
     if (mode === "new2000" && it.b < 2000) return false;
     if (q && !(it.n + " " + it.en + " " + it.desc + " " + it.dEn).toLowerCase().includes(q)) return false;
     return true;

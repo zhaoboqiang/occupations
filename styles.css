@@ -402,7 +402,7 @@ body.view-alt .controls { margin-top: 4px; }
 body.view-alt .controls-row { padding: 8px 0; }
 body.view-alt .hint { margin-top: 6px; }
 body.view-alt .main { margin-top: 12px; }
-body.view-alt .zoomseg, body.view-alt #kLabel { display: none; } // 时间轴专用的缩放控件在其他视图中无意义
+body.view-alt .zoomseg, body.view-alt #kLabel { display: none; } /* 时间轴专用的缩放控件在其他视图中无意义 */
 body.view-alt #canvasStage { height: clamp(440px, calc(100vh - 250px), 760px); }
 @media (max-width: 760px) {
   body.view-alt #canvasStage { height: clamp(230px, 32vh, 280px); }

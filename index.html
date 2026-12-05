@@ -31,6 +31,11 @@
     </div>
   </div>
   <div class="controls-row">
+    <div class="seg" id="viewSeg">
+      <button data-view="timeline" class="on" type="button"></button>
+      <button data-view="tour" type="button"></button>
+      <button data-view="tree" type="button"></button>
+    </div>
     <div class="seg" id="modeSeg" role="radiogroup">
       <label><input type="radio" name="mode" value="all" checked><span></span></label>
       <label><input type="radio" name="mode" value="extinct"><span></span></label>
@@ -42,7 +47,7 @@
       <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"></circle><path d="M10 10l3.5 3.5"></path></svg>
     </label>
     <span class="spacer"></span>
-    <div class="seg">
+    <div class="seg zoomseg">
       <button id="btnOut" class="zoom-btn" type="button"></button>
       <button id="btnIn" class="zoom-btn" type="button"></button>
       <i class="segsep"></i>
@@ -60,14 +65,49 @@
 </div>
 
 <main class="main">
-  <div id="chartScroller">
-    <svg id="svgHeader" aria-hidden="true"></svg>
-    <div id="bodyWrap">
-      <svg id="svg"></svg>
-      <div id="laneNames"></div>
-    </div>
-    <svg id="svgAxis" aria-hidden="true"></svg>
-    <div id="tooltip" role="status"></div>
+  <div class="stage">
+    <section id="viewTimeline" aria-label="timeline">
+      <div id="chartScroller">
+        <svg id="svgHeader" aria-hidden="true"></svg>
+        <div id="bodyWrap">
+          <svg id="svg"></svg>
+          <div id="laneNames"></div>
+        </div>
+        <svg id="svgAxis" aria-hidden="true"></svg>
+        <div id="tooltip" class="tipcard" role="status"></div>
+      </div>
+    </section>
+
+    <section id="viewCanvas" hidden>
+      <div id="canvasStage">
+        <div id="canvas"></div>
+        <div class="canvas-ui">
+          <button id="cvHome" type="button"></button>
+          <button id="cvPrev" class="round" type="button">←</button>
+          <span id="cvCount"></span>
+          <button id="cvNext" class="round" type="button">→</button>
+        </div>
+      </div>
+      <div id="cvSheet" hidden></div>
+    </section>
+
+    <section id="viewTree" hidden>
+      <div class="tree-card">
+        <header class="tree-head">
+          <div>
+            <p class="overline" id="treeOverline"></p>
+            <h2 id="treeTitle"></h2>
+          </div>
+          <p id="treeIntro"></p>
+        </header>
+        <div id="treeScroll"><svg id="treeSvg" aria-label="family tree"></svg></div>
+        <div class="tree-foot">
+          <p id="treeOrphans"></p>
+          <div class="orphans" id="orphans"></div>
+        </div>
+        <div id="treeTip" class="tipcard" role="status"></div>
+      </div>
+    </section>
   </div>
   <aside id="panel" aria-live="polite">
     <div id="panelBody">
@@ -89,5 +129,6 @@
 
 <script src="data.js?v=20261205"></script>
 <script src="app.js?v=20261205"></script>
+<script src="views.js?v=20261205"></script>
 </body>
 </html>

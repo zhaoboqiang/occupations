@@ -90,6 +90,8 @@
   const S = { GUT: 0, VW: 0, WT: 0, HT: 0, eras: [], lanes: [], hits: [], edges: [], eraTexts: [], gViews: [] };
   const view = { k: 1, tx: 0 };
   let selected = null; // 当前在详情面板中打开的职业
+  const hooks = []; // 筛选状态变化时的回调(扩展视图据此同步变暗)
+  let savedView = null; // 离开时间轴视图时保存的视图
 
   function xOf(t) {
     if (t <= S.eras[0].from) return 0;
@@ -590,6 +592,7 @@
       if (it._cross) it._cross.style.opacity = it.hidden ? 0.1 : "";
     }
     for (const e of S.edges) e.path.style.opacity = (e.it.hidden || e.par.hidden) ? 0.05 : "";
+    for (const h of hooks) h();
   }
 
   /* ---- 界面文案与控件 ---- */
@@ -663,10 +666,32 @@
   $("#btnOut").addEventListener("click", () => flyZoom(1 / 1.5));
 
   let rt;
-  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => rebuild(true), 120); });
+  window.addEventListener("resize", () => { // 时间轴隐藏时其宽度为 0,不重建;回到该视图时会整体重建
+    if ($("#viewTimeline").hidden) return;
+    clearTimeout(rt); rt = setTimeout(() => rebuild(true), 120);
+  });
 
   /* ---- 初始化 ---- */
   setChrome();
   rebuild(false);
   refresh();
+
+  /* ---- 对外接口:扩展视图(views.js)使用 ---- */
+  function saveView() {
+    savedView = view.k <= 1.0001 ? { overview: true }
+      : { y0: tOf(-view.tx / view.k), y1: tOf((S.WT - view.tx) / view.k) };
+  }
+  function showFull(restore) { // 重建完整时间轴;restore 为真时回到离开前的视图(需在可见状态下调用)
+    cancelAnim(); hideTip(); build();
+    if (restore && savedView) {
+      if (savedView.overview) { view.k = 1; view.tx = 0; apply(); } else zoomTo(savedView.y0, savedView.y1);
+    } else zoomTo(1700, NOW);
+    refresh();
+  }
+  window.OCCApp = {
+    D, L, zh, nm, altNm, ds, catNm, regionNm, fmtSpan, fmtYear, onColor, catById, itemById,
+    openPanel, setSelect, hideTip, matches, refresh,
+    onChange: fn => hooks.push(fn),
+    timeline: { save: saveView, showFull }
+  };
 })();

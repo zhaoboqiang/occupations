@@ -5,50 +5,61 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>职业演化时间轴 · 从采集狩猎到人工智能</title>
 <meta name="description" content="世界职业产生、派生与消亡的交互式时间轴,数据附可靠来源。Occupations emerging, deriving and dying out — an interactive timeline with sources.">
-<link rel="stylesheet" href="styles.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%8F%B3%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#f3efe7">
+<link rel="stylesheet" href="styles.css?v=20261205">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231f6f68'/%3E%3Cpath d='M22 38h56M22 62h34' stroke='%23fbf9f5' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
-<header>
-  <h1>职业演化时间轴</h1>
-  <p class="sub"></p>
+<header class="masthead">
+  <div class="mast-copy">
+    <p class="overline" id="overline"></p>
+    <h1 id="title"></h1>
+    <p class="sub" id="sub"></p>
+  </div>
+  <dl class="stats" id="stats"></dl>
 </header>
 
-<div class="toolbar">
-  <div class="grp">
-    <span id="catLabel" class="lbl"></span>
-    <span id="catChips" class="grp"></span>
+<div class="controls">
+  <div class="controls-row">
+    <div class="tgroup grow">
+      <span class="lbl" id="catLabel"></span>
+      <span id="catChips" class="chipset"></span>
+    </div>
+    <div class="tgroup">
+      <span class="lbl" id="regionLabel"></span>
+      <span class="selectwrap"><select id="reg"></select></span>
+    </div>
   </div>
-  <div class="grp">
-    <span id="regionLabel" class="lbl"></span>
-    <select id="reg" class="reg-sel"></select>
-  </div>
-  <div class="grp">
-    <span id="filterLabel" class="lbl"></span>
-    <label class="mode"><input type="radio" name="mode" value="all" checked><span></span></label>
-    <label class="mode"><input type="radio" name="mode" value="extinct"><span></span></label>
-    <label class="mode"><input type="radio" name="mode" value="alive"><span></span></label>
-    <label class="mode"><input type="radio" name="mode" value="new2000"><span></span></label>
-  </div>
-  <div class="grp">
-    <input id="q" type="search">
-  </div>
-  <div class="grp zoomer">
-    <button id="btnOut" class="zoom-btn" type="button"></button>
-    <button id="btnIn" class="zoom-btn" type="button"></button>
-    <button id="btnFit" type="button"></button>
-    <button id="btn1700" type="button"></button>
-    <button id="btn2000" type="button"></button>
+  <div class="controls-row">
+    <div class="seg" id="modeSeg" role="radiogroup">
+      <label><input type="radio" name="mode" value="all" checked><span></span></label>
+      <label><input type="radio" name="mode" value="extinct"><span></span></label>
+      <label><input type="radio" name="mode" value="alive"><span></span></label>
+      <label><input type="radio" name="mode" value="new2000"><span></span></label>
+    </div>
+    <label class="search">
+      <input id="q" type="search">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"></circle><path d="M10 10l3.5 3.5"></path></svg>
+    </label>
+    <span class="spacer"></span>
+    <div class="seg">
+      <button id="btnOut" class="zoom-btn" type="button"></button>
+      <button id="btnIn" class="zoom-btn" type="button"></button>
+      <i class="segsep"></i>
+      <button id="btnFit" type="button"></button>
+      <button id="btn1700" type="button"></button>
+      <button id="btn2000" type="button"></button>
+    </div>
     <span id="kLabel"></span>
-    <span id="hint" class="lbl"></span>
-    <span class="lang-sw">
+    <div class="seg lang-sw">
       <button class="lang-btn" data-lang="zh" type="button">中文</button>
       <button class="lang-btn" data-lang="en" type="button">English</button>
-    </span>
+    </div>
   </div>
+  <p class="hint" id="hint"></p>
 </div>
 
-<div class="main">
+<main class="main">
   <div id="chartScroller">
     <svg id="svgHeader" aria-hidden="true"></svg>
     <div id="bodyWrap">
@@ -56,26 +67,27 @@
       <div id="laneNames"></div>
     </div>
     <svg id="svgAxis" aria-hidden="true"></svg>
-    <div id="tooltip"></div>
+    <div id="tooltip" role="status"></div>
   </div>
-  <aside id="panel">
+  <aside id="panel" aria-live="polite">
     <div id="panelBody">
       <div id="legend"></div>
     </div>
   </aside>
-</div>
+</main>
 
-<section id="notes">
-  <h2 id="notesH"></h2>
-  <p id="notesBody"></p>
-</section>
-
-<footer>
-  <h3 id="sourcesH"></h3>
-  <ul id="srcList" class="refs"></ul>
+<footer class="colophon">
+  <div class="col">
+    <h2 class="overline" id="notesH"></h2>
+    <p id="notesBody"></p>
+  </div>
+  <div class="col">
+    <h2 class="overline" id="sourcesH"></h2>
+    <ul id="srcList" class="refs"></ul>
+  </div>
 </footer>
 
-<script src="data.js"></script>
-<script src="app.js"></script>
+<script src="data.js?v=20261205"></script>
+<script src="app.js?v=20261205"></script>
 </body>
 </html>

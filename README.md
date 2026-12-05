@@ -7,15 +7,15 @@ An interactive single-page timeline of how occupations emerge, derive and die ou
 - **16 个国家/地区**标注 + 地区筛选:中国、日本、韩国、印度、中东、埃及、中亚、中美洲、罗马、欧美诸国
 - **95 个职业**、10 个分类、8 个时代,每个条目附参考来源
 - 交互:Ctrl/⌘ + 滚轮(或触控板双指捏合)缩放,拖动平移,点击职业条查看年代、派生链与来源
-- 纯静态、零依赖:`index.html + styles.css + data.js + app.js`
+- 纯静态、零依赖、零构建:`index.html + styles.css + data.js + app.js`
 
 ## 文件
 
 | 文件 | 内容 |
 |---|---|
 | `data.js` | 数据集:时代、分类、地区、95 个职业(双语简介、年份精度、派生关系、来源)+ 界面文案(中/英) |
-| `app.js` | 渲染与交互:朝代式非线性时间轴、自适应标签与刻度、筛选、详情面板 |
-| `index.html` / `styles.css` | 页面骨架与样式 |
+| `app.js` | 渲染与交互:朝代式非线性时间轴、自适应标签与刻度、筛选、详情面板、视图动画 |
+| `index.html` / `styles.css` | 页面骨架与视觉系统(暖纸底、细线、胶囊分段控件) |
 
 ## 数据可靠性
 
@@ -33,6 +33,10 @@ An interactive single-page timeline of how occupations emerge, derive and die ou
 python -m http.server 8000
 # 打开 http://localhost:8000
 ```
+
+## 更新前端文件时
+
+`index.html` 以 `?v=日期` 引用 `styles.css` / `data.js` / `app.js`,用于绕过浏览器的启发式缓存。改动这三个文件后,请同步更新这三处版本号。
 
 ## 部署(可选)
 

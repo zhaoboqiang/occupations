@@ -16,43 +16,47 @@
 
 <div class="toolbar">
   <div class="grp">
-    <span id="catLabel" style="color:#6b6156"></span>
+    <span id="catLabel" class="lbl"></span>
     <span id="catChips" class="grp"></span>
   </div>
   <div class="grp">
-    <span id="regionLabel" style="color:#6b6156"></span>
+    <span id="regionLabel" class="lbl"></span>
     <select id="reg" class="reg-sel"></select>
   </div>
   <div class="grp">
-    <span id="filterLabel" style="color:#6b6156"></span>
-    <label class="mode"><input type="radio" name="mode" value="all" checked><span data-i="all"></span></label>
-    <label class="mode"><input type="radio" name="mode" value="extinct"><span data-i="extinct"></span></label>
-    <label class="mode"><input type="radio" name="mode" value="alive"><span data-i="alive"></span></label>
-    <label class="mode"><input type="radio" name="mode" value="new2000"><span data-i="new"></span></label>
+    <span id="filterLabel" class="lbl"></span>
+    <label class="mode"><input type="radio" name="mode" value="all" checked><span></span></label>
+    <label class="mode"><input type="radio" name="mode" value="extinct"><span></span></label>
+    <label class="mode"><input type="radio" name="mode" value="alive"><span></span></label>
+    <label class="mode"><input type="radio" name="mode" value="new2000"><span></span></label>
   </div>
   <div class="grp">
     <input id="q" type="search">
   </div>
   <div class="grp zoomer">
-    <button id="btnFit"></button>
-    <button id="btn1900"></button>
-    <button id="btn2000"></button>
+    <button id="btnOut" class="zoom-btn" type="button"></button>
+    <button id="btnIn" class="zoom-btn" type="button"></button>
+    <button id="btnFit" type="button"></button>
+    <button id="btn1700" type="button"></button>
+    <button id="btn2000" type="button"></button>
     <span id="kLabel"></span>
-    <span id="hint" style="color:#989082"></span>
+    <span id="hint" class="lbl"></span>
     <span class="lang-sw">
-      <button class="lang-btn" data-lang="zh">中文</button>
-      <button class="lang-btn" data-lang="en">English</button>
+      <button class="lang-btn" data-lang="zh" type="button">中文</button>
+      <button class="lang-btn" data-lang="en" type="button">English</button>
     </span>
   </div>
 </div>
 
 <div class="main">
-  <div id="chartArea">
-    <div id="chartWrap">
+  <div id="chartScroller">
+    <svg id="svgHeader" aria-hidden="true"></svg>
+    <div id="bodyWrap">
       <svg id="svg"></svg>
-      <div id="tooltip"></div>
+      <div id="laneNames"></div>
     </div>
-    <div id="laneNames"></div>
+    <svg id="svgAxis" aria-hidden="true"></svg>
+    <div id="tooltip"></div>
   </div>
   <aside id="panel">
     <div id="panelBody">

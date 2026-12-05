@@ -30,6 +30,19 @@ h1 { margin: 0; font-size: 26px; letter-spacing: 1px; }
 }
 .zoomer button:hover, .chain:hover { border-color: var(--accent); color: var(--accent); }
 #kLabel { color: var(--muted); font-size: 12px; min-width: 32px; }
+.reg-sel {
+  padding: 3px 6px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--panel); color: var(--ink); font-size: 12.5px;
+}
+.lang-sw { display: inline-flex; }
+.lang-btn {
+  border: 1px solid var(--border); background: var(--panel); color: var(--muted);
+  padding: 3px 10px; font-size: 12px; cursor: pointer;
+}
+.lang-btn:first-child { border-radius: 6px 0 0 6px; }
+.lang-btn:last-child { border-radius: 0 6px 6px 0; border-left: none; }
+.lang-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.region { color: var(--muted); font-size: 12.5px; border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; }
 
 .main {
   max-width: 1500px; margin: 10px auto 0; padding: 0 28px;

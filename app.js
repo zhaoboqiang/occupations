@@ -1,7 +1,8 @@
-/* 职业演化时间轴 · 渲染与交互(无依赖)
+/* 职业演化时间轴 · 渲染与交互(无依赖,中英双语)
  * 架构:SVG viewBox 宽 2200 单位,1:1 映射 CSS 像素。
  *  - gView(缩放层):时代带、网格线、派生连线、职业条 —— 全部时间定位元素随视图变换。
  *  - gLabels/gAxis(静态层):文字与年份刻度,每帧按 k/tx 换算落点,字号恒定不变形。
+ *  - 语言切换:写入 localStorage 后整页重载,保证状态一致。
  */
 (function () {
   "use strict";
@@ -11,10 +12,105 @@
   const W = 2200;
   const ERA_H = 74, AXIS_H = 30, BAR_H = 22, ROW_H = 32, LANE_PAD = 16;
 
+  /* ---- 语言 ---- */
+  let lang;
+  try { lang = localStorage.getItem("occ-lang"); } catch (e) { /* ignore */ }
+  if (lang !== "zh" && lang !== "en")
+    lang = /^zh/i.test(navigator.language) ? "zh" : "en";
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.title = D.i18n[lang].docTitle;
+  const L = () => D.i18n[lang];
+  const zh = () => lang === "zh";
+  const nm = it => (zh() ? it.n : it.en);
+  const ds = it => (zh() ? it.desc : it.dEn);
+  const eraNm = e => (zh() ? e.name : e.nameEn);
+  const eraNote = e => (zh() ? e.note : e.noteEn);
+  const catNm = c => (zh() ? c.name : c.nameEn);
+  const catShort = c => (zh() ? c.short : c.shortEn);
+  const srcLabel = s => (zh() ? s.l : s.lEn);
+  function fmtYear(t) {
+    return t < 0 ? L().bce(t) : String(t);
+  }
+  function fmtSpan(it) {
+    const p = f => (f ? L().approx : "");
+    return it.d == null
+      ? p(it.bd) + fmtYear(it.b) + " — " + L().present
+      : p(it.bd) + fmtYear(it.b) + " — " + p(it.dd) + fmtYear(it.d);
+  }
+
   const $ = (s, el) => (el || document).querySelector(s);
   const svg = $("#svg");
   const itemById = new Map(D.items.map(i => [i.id, i]));
   const catById = new Map(D.cats.map(c => [c.id, c]));
+  const regionById = new Map(D.regions.map(r => [r.id, r]));
+  const regionNm = g => {
+    const r = regionById.get(g);
+    return r ? (zh() ? r.zh : r.en) : g;
+  };
+
+  /* ---- 静态界面文案 ---- */
+  function setChrome() {
+    const t = L();
+    $("h1").textContent = t.title;
+    $(".sub").innerHTML = t.subtitle
+      .replace("{N}", D.items.length)
+      .replace("{R}", new Set(D.items.map(i => i.g)).size);
+    $("#catLabel").textContent = t.catLabel;
+    $("#regionLabel").textContent = t.regionLabel;
+    $("#filterLabel").textContent = t.filterLabel;
+    document.querySelector("label.mode span[data-i=all]").textContent = t.modeAll;
+    document.querySelector("label.mode span[data-i=extinct]").textContent = t.modeExtinct;
+    document.querySelector("label.mode span[data-i=alive]").textContent = t.modeAlive;
+    document.querySelector("label.mode span[data-i=new]").textContent = t.modeNew;
+    $("#q").placeholder = t.searchPh;
+    $("#btnFit").textContent = t.btnFit;
+    $("#btn1900").textContent = t.btn1900;
+    $("#btn2000").textContent = t.btn2000;
+    $("#hint").textContent = t.derivedHint;
+    $("#legend").innerHTML = t.legend;
+    $("#notesH").textContent = t.notesH;
+    $("#notesBody").innerHTML = t.notesBody;
+    $("#sourcesH").textContent = t.sourcesH;
+    // 分类 chips
+    const chips = $("#catChips");
+    chips.querySelectorAll(".cat-chip").forEach(n => n.remove());
+    for (const c of D.cats) {
+      const lab = document.createElement("label");
+      lab.className = "cat-chip";
+      lab.style.color = c.color;
+      const inp = document.createElement("input");
+      inp.type = "checkbox"; inp.checked = true; inp.dataset.cat = c.id;
+      lab.appendChild(inp);
+      lab.appendChild(document.createTextNode(catShort(c)));
+      chips.appendChild(lab);
+      inp.addEventListener("change", () => {
+        inp.checked ? catOn.add(c.id) : catOn.delete(c.id);
+        refresh();
+      });
+    }
+    // 地区下拉
+    const sel = $("#reg");
+    sel.innerHTML = "";
+    const optAll = document.createElement("option");
+    optAll.value = "all"; optAll.textContent = t.regionAll;
+    sel.appendChild(optAll);
+    const used = new Set(D.items.map(i => i.g));
+    for (const r of D.regions) {
+      if (!used.has(r.id)) continue;
+      const o = document.createElement("option");
+      o.value = r.id; o.textContent = zh() ? r.zh : r.en;
+      sel.appendChild(o);
+    }
+    // 语言按钮
+    document.querySelectorAll(".lang-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.lang === lang);
+      b.onclick = () => {
+        if (b.dataset.lang === lang) return;
+        try { localStorage.setItem("occ-lang", b.dataset.lang); } catch (e) { /* ignore */ }
+        location.reload();
+      };
+    });
+  }
 
   /* ---- 时间→坐标:按时代分段线性(朝代式压缩) ---- */
   const tw = D.eras.reduce((s, e) => s + e.w, 0);
@@ -70,13 +166,6 @@
     parent.appendChild(n);
     return n;
   }
-  function fmtYear(t) { return t < 0 ? "前" + (-t) : String(t); }
-  function fmtSpan(it) {
-    const p = f => (f ? "约" : "");
-    return it.d == null
-      ? p(it.bd) + fmtYear(it.b) + " — 至今"
-      : p(it.bd) + fmtYear(it.b) + " — " + p(it.dd) + fmtYear(it.d);
-  }
   function refHref(r) {
     if (r.u) return r.u;
     if (r.w) return "https://en.wikipedia.org/wiki/" + encodeURIComponent(r.w.replace(/ /g, "_"));
@@ -84,7 +173,7 @@
     if (r.b) return "https://www.britannica.com/topic/" + encodeURIComponent(r.b.replace(/ /g, "-"));
     return "#";
   }
-  const refLabel = r => r.l || r.w || r.wz || r.b || "来源";
+  const refLabel = r => r.l || r.w || r.wz || r.b || "source";
 
   /* ---- 图层 ---- */
   const gView = el("g", { id: "view" }, svg);      // 缩放层
@@ -107,7 +196,7 @@
     const name = el("text", { x: cx, y: 26, "text-anchor": "middle", "font-size": 14, "font-weight": 700, fill: "#6b6156" }, gLabels);
     const note = el("text", { x: cx, y: 42, "text-anchor": "middle", "font-size": 10, fill: "#989082" }, gLabels);
     const yr = el("text", { x: cx, y: 57, "text-anchor": "middle", "font-size": 10, fill: "#a89f90" }, gLabels);
-    name.textContent = e.name; note.textContent = e.note;
+    name.textContent = eraNm(e); note.textContent = eraNote(e);
     yr.textContent = fmtYear(e.from) + " — " + fmtYear(e.to);
     return { cx, name, note, yr };
   });
@@ -115,7 +204,7 @@
   for (const ln of lanes) {
     const lab = document.createElement("div");
     lab.className = "lane-name";
-    lab.textContent = ln.cat.name;
+    lab.textContent = catNm(ln.cat);
     lab.style.color = ln.cat.color;
     lab.style.top = ((ln.y1 + ln.y2) / 2 / HT * 100) + "%";
     $("#laneNames").appendChild(lab);
@@ -162,7 +251,7 @@
       fill: inside && alive ? "#fff" : "#5c554b",
       "paint-order": "stroke", "stroke": halo ? "#f6f3ee" : "none", "stroke-width": 3
     }, gLabels);
-    label.textContent = it.n;
+    label.textContent = nm(it);
 
     let cross = null;
     if (!alive) {
@@ -265,7 +354,7 @@
     for (const h of hits) h.gEl.classList.toggle("hover", h === it);
     if (it && !moved) {
       const c = catById.get(it.c);
-      tip.innerHTML = `<b>${it.n}</b> <i>${it.en}</i><br>${fmtSpan(it)} · ${c.name}<br><span>${it.desc.slice(0, 90)}…</span>`;
+      tip.innerHTML = `<b>${nm(it)}</b> <i>${it.en}</i> · ${regionNm(it.g)}<br>${fmtSpan(it)} · ${catNm(c)}<br><span>${ds(it).slice(0, 110)}…</span>`;
       tip.style.display = "block";
       const wr = wrap.getBoundingClientRect();
       let tx = ev.clientX - wr.left + 14, ty = ev.clientY - wr.top + 14;
@@ -299,17 +388,19 @@
   const childrenOf = it => D.items.filter(i => i.p === it.id);
   function openPanel(it) {
     const c = catById.get(it.c);
+    const t = L();
     const refs = (it.r || []).map(r => `<li><a href="${refHref(r)}" target="_blank" rel="noopener">${refLabel(r)}</a></li>`).join("");
-    const anc = chain(it).map(a => `<button class="chain" data-id="${a.id}">${a.n}</button>`).join(" → ");
-    const kids = childrenOf(it).map(k => `<button class="chain kid" data-id="${k.id}">${k.n}</button>`).join(" ");
+    const anc = chain(it).map(a => `<button class="chain" data-id="${a.id}">${nm(a)}</button>`).join(" → ");
+    const kids = childrenOf(it).map(k => `<button class="chain kid" data-id="${k.id}">${nm(k)}</button>`).join(" ");
     $("#panelBody").innerHTML = `
-      <h2 style="color:${c.color}">${it.n} <small>${it.en}</small></h2>
-      <p class="meta"><span class="chip" style="background:${c.color}">${c.name}</span>
-      <span class="${it.d == null ? "alive" : "extinct"}">${fmtSpan(it)}${it.d == null ? " · 存续" : " · 已消亡"}</span></p>
-      <p class="desc">${it.desc}</p>
-      ${anc ? `<p class="chain-line">派生自: ${anc}</p>` : ""}
-      ${kids ? `<p class="chain-line">派生出: ${kids}</p>` : ""}
-      ${refs ? `<h3>来源</h3><ul class="refs">${refs}</ul>` : ""}`;
+      <h2 style="color:${c.color}">${nm(it)} <small>${it.en}</small></h2>
+      <p class="meta"><span class="chip" style="background:${c.color}">${catNm(c)}</span>
+      <span class="region">${regionNm(it.g)}</span>
+      <span class="${it.d == null ? "alive" : "extinct"}">${fmtSpan(it)} · ${it.d == null ? t.aliveWord : t.extinctWord}</span></p>
+      <p class="desc">${ds(it)}</p>
+      ${anc ? `<p class="chain-line">${t.chainFrom} ${anc}</p>` : ""}
+      ${kids ? `<p class="chain-line">${t.chainKids} ${kids}</p>` : ""}
+      ${refs ? `<h3>${t.refsH}</h3><ul class="refs">${refs}</ul>` : ""}`;
     $("#panelBody").querySelectorAll(".chain").forEach(b =>
       b.addEventListener("click", () => openPanel(itemById.get(b.dataset.id))));
     $("#panel").classList.add("open");
@@ -317,13 +408,14 @@
 
   /* ---- 筛选与搜索 ---- */
   const catOn = new Set(D.cats.map(c => c.id));
-  let mode = "all", q = "";
+  let mode = "all", q = "", region = "all";
   function matches(it) {
     if (!catOn.has(it.c)) return false;
+    if (region !== "all" && it.g !== region) return false;
     if (mode === "extinct" && it.d != null) return false;
     if (mode === "alive" && it.d == null) return false;
     if (mode === "new2000" && it.b < 2000) return false;
-    if (q && !(it.n + it.en + it.desc).toLowerCase().includes(q)) return false;
+    if (q && !(it.n + it.en + it.desc + it.dEn).toLowerCase().includes(q)) return false;
     return true;
   }
   function refresh() {
@@ -335,12 +427,9 @@
     for (const e of edges)
       e.path.style.opacity = (e.it.hidden || e.par.hidden) ? 0.04 : 0.75;
   }
-  document.querySelectorAll(".cat-chip input").forEach(ch => ch.addEventListener("change", () => {
-    ch.checked ? catOn.add(ch.dataset.cat) : catOn.delete(ch.dataset.cat);
-    refresh();
-  }));
   document.querySelectorAll("input[name=mode]").forEach(r => r.addEventListener("change", () => { mode = r.value; refresh(); }));
   $("#q").addEventListener("input", ev => { q = ev.target.value.trim().toLowerCase(); refresh(); });
+  $("#reg").addEventListener("change", ev => { region = ev.target.value; refresh(); });
 
   /* ---- 缩放按钮 ---- */
   $("#btnFit").addEventListener("click", () => { view.k = 1; view.tx = 0; apply(); });
@@ -350,7 +439,7 @@
   /* ---- 初始化 ---- */
   svg.setAttribute("viewBox", `0 0 ${WT} ${HT}`);
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
-  $("#count").textContent = D.items.length;
-  $("#srcList").innerHTML = D.sources.map(s => `<li><a href="${s.u}" target="_blank" rel="noopener">${s.l}</a></li>`).join("");
+  $("#srcList").innerHTML = D.sources.map(s => `<li><a href="${s.u}" target="_blank" rel="noopener">${srcLabel(s)}</a></li>`).join("");
+  setChrome();
   fitTo([1650, NOW]); // 初始聚焦近代保证可读;“复位全览”看朝代式全景
 })();

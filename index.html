@@ -4,47 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>职业演化时间轴 · 从采集狩猎到人工智能</title>
-<meta name="description" content="世界职业产生、派生与消亡的交互式时间轴,数据附可靠来源。">
+<meta name="description" content="世界职业产生、派生与消亡的交互式时间轴,数据附可靠来源。Occupations emerging, deriving and dying out — an interactive timeline with sources.">
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%8F%B3%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 <header>
   <h1>职业演化时间轴</h1>
-  <p class="sub">从采集狩猎到人工智能 —— 世界职业的<b>产生</b>、<b>派生</b>与<b>消亡</b>。
-  时间轴按时代非线性压缩(类朝代图):滚轮缩放,拖动平移,点击职业条查看详情与来源。共收录 <span id="count">–</span> 个职业。</p>
+  <p class="sub"></p>
 </header>
 
 <div class="toolbar">
-  <div class="grp" id="catChips">
-    <span style="color:#6b6156">分类:</span>
-    <label class="cat-chip" style="color:#6e9b4f"><input type="checkbox" checked data-cat="agri">农牧</label>
-    <label class="cat-chip" style="color:#a9752f"><input type="checkbox" checked data-cat="craft">手工</label>
-    <label class="cat-chip" style="color:#5a6b7c"><input type="checkbox" checked data-cat="industry">工业</label>
-    <label class="cat-chip" style="color:#8f5fb0"><input type="checkbox" checked data-cat="commerce">商金</label>
-    <label class="cat-chip" style="color:#2e9584"><input type="checkbox" checked data-cat="info">信息</label>
-    <label class="cat-chip" style="color:#caa22a"><input type="checkbox" checked data-cat="transport">交通</label>
-    <label class="cat-chip" style="color:#c25b7c"><input type="checkbox" checked data-cat="profession">专业</label>
-    <label class="cat-chip" style="color:#3f87d0"><input type="checkbox" checked data-cat="science">科技</label>
-    <label class="cat-chip" style="color:#d97f4e"><input type="checkbox" checked data-cat="service">服务</label>
-    <label class="cat-chip" style="color:#57606f"><input type="checkbox" checked data-cat="security">安保</label>
+  <div class="grp">
+    <span id="catLabel" style="color:#6b6156"></span>
+    <span id="catChips" class="grp"></span>
   </div>
   <div class="grp">
-    <span style="color:#6b6156">筛选:</span>
-    <label class="mode"><input type="radio" name="mode" value="all" checked>全部</label>
-    <label class="mode"><input type="radio" name="mode" value="extinct">仅已消亡</label>
-    <label class="mode"><input type="radio" name="mode" value="alive">仅存续</label>
-    <label class="mode"><input type="radio" name="mode" value="new2000">2000年后诞生</label>
+    <span id="regionLabel" style="color:#6b6156"></span>
+    <select id="reg" class="reg-sel"></select>
   </div>
   <div class="grp">
-    <input id="q" type="search" placeholder="搜索职业…">
+    <span id="filterLabel" style="color:#6b6156"></span>
+    <label class="mode"><input type="radio" name="mode" value="all" checked><span data-i="all"></span></label>
+    <label class="mode"><input type="radio" name="mode" value="extinct"><span data-i="extinct"></span></label>
+    <label class="mode"><input type="radio" name="mode" value="alive"><span data-i="alive"></span></label>
+    <label class="mode"><input type="radio" name="mode" value="new2000"><span data-i="new"></span></label>
+  </div>
+  <div class="grp">
+    <input id="q" type="search">
   </div>
   <div class="grp zoomer">
-    <button id="btnFit">复位全览</button>
-    <button id="btn1900">工业革命→今</button>
-    <button id="btn2000">当代</button>
+    <button id="btnFit"></button>
+    <button id="btn1900"></button>
+    <button id="btn2000"></button>
     <span id="kLabel"></span>
-    <span style="color:#989082">虚线 = 派生自</span>
+    <span id="hint" style="color:#989082"></span>
+    <span class="lang-sw">
+      <button class="lang-btn" data-lang="zh">中文</button>
+      <button class="lang-btn" data-lang="en">English</button>
+    </span>
   </div>
 </div>
 
@@ -58,30 +56,18 @@
   </div>
   <aside id="panel">
     <div id="panelBody">
-      <div id="panelDefault">
-        <b>图例</b><br>
-        <span style="color:#217a6a">■ 实色条</span> = 职业存续至今 &nbsp;&nbsp;
-        <span style="color:#9a4a3a">▒ 虚线框条</span> = 职业已消亡<br>
-        <span style="color:#989082">┄ 虚线弧</span> = 派生关系(如 铁匠 → 机械师)<br><br>
-        悬停查看概要,点击职业条查看年代、派生链与数据来源。<br>
-        年份标注 <b>“约”</b> 表示精度为十年级或百年级(来源多为考古学断代)。
-      </div>
+      <div id="legend"></div>
     </div>
   </aside>
 </div>
 
 <section id="notes">
-  <h2>数据说明</h2>
-  <p>
-  时间轴覆盖约公元前4万年至公元2026年。年份分两种精度:<b>精确年份</b>(有文献记载,如古腾堡印刷约1450年、莫尔斯电报1844年、人社部新职业公告2019年);
-  <b>约数</b>(条目以“约”标注,精度为十年级或百年级,多来自考古断代或学界通说,如农业起源约前9500年、铁匠消亡约1950年)。
-  “消亡”指该职业作为主要就业形态退出历史,不排除个别从业者延续。每条职业详情均附参考来源;约数条目为便于溯源另附对应百科词条(门户性来源)。
-  本图为可视化科普,非严格学术统计;数据集在 <a href="https://github.com/zhaoboqiang/occupations" target="_blank" rel="noopener" style="color:#2e9584">GitHub 仓库</a>中可查、可纠错。
-  </p>
+  <h2 id="notesH"></h2>
+  <p id="notesBody"></p>
 </section>
 
 <footer>
-  <h3 style="color:var(--ink);font-size:14px;margin:8px 0 6px">主要来源</h3>
+  <h3 id="sourcesH"></h3>
   <ul id="srcList" class="refs"></ul>
 </footer>
 

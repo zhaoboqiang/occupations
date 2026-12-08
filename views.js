@@ -31,11 +31,13 @@
     $("#viewTimeline").hidden = next !== "timeline";
     $("#viewCanvas").hidden = next !== "tour";
     $("#viewTree").hidden = next !== "tree";
+    $("#viewTax").hidden = next !== "tax";
     for (const b of document.querySelectorAll("#viewSeg button")) b.classList.toggle("on", b.dataset.view === next);
     const t = A.L();
-    $("#hint").textContent = next === "tour" ? t.tourHint : next === "tree" ? t.treeHint : t.hint;
+    $("#hint").textContent = next === "tour" ? t.tourHint : next === "tree" ? t.treeHint : next === "tax" ? t.taxHint : t.hint;
     A.setSelect(null);
     $("#panelBody").innerHTML = next === "timeline" ? `<div id="legend">${t.legend}</div>` : t[next + "Legend"];
+    if (next === "tax") buildTax();
     if (next === "tour") { // 窄屏上总览贴片过小(看不清也点不中),直接进入第一章,用章节卡翻页
       if (!canvasBuilt) buildCanvas();
       if (window.innerWidth <= 760 && active < 0) go(0, false); else layoutCanvas(false);
@@ -271,9 +273,45 @@
     tip.style.top = Math.max(4, r.top - host.top - 8) + "px";
   }
 
+  /* ================= 职业分类对照:现行分类体系的数量与层级,用来给本图的条目数提供参照 ================= */
+  let taxBuilt = false;
+  function buildTax() {
+    if (taxBuilt) return;
+    taxBuilt = true;
+    const D = A.D, X = D.taxonomy, t = A.L(), zh = A.zh(), num = n => n.toLocaleString(zh ? "zh-CN" : "en-US");
+    const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const fill = (s, m) => s.replace(/\{(\w+)\}/g, (_, k) => m[k]);
+    const items = D.items, alive = items.filter(i => i.d == null).length, extinct = items.length - alive, fine = X.lightcast.count;
+    $("#taxOverline").textContent = t.taxOverline; $("#taxTitle").textContent = t.taxTitle; $("#taxIntro").textContent = t.taxIntro;
+    /* 数量对比:各体系最细一级 */
+    const rows = [
+      { n: fine, lab: t.taxLightcast, note: t.taxLightcastNote, plus: true },
+      { n: X.china.levels[3], lab: t.taxChina, note: t.taxChinaLevels[3] },
+      { n: X.isco.levels[3], lab: t.taxIsco, note: t.taxIscoLevels[3] },
+      { n: items.length, lab: t.taxSelf, note: fill(t.taxSelfNote, { A: alive, E: extinct }), self: true }
+    ];
+    const max = Math.max(...rows.map(r => r.n));
+    const bars = rows.map(r => `<div class="tax-row${r.self ? " self" : ""}"><span class="lab">${esc(r.lab)}<small>${esc(r.note)}</small></span><span class="tax-track"><span class="tax-bar" style="width:${(r.n / max * 100).toFixed(1)}%"></span></span><span class="tax-num">${num(r.n)}${r.plus ? "+" : ""}</span></div>`).join("");
+    const cell = (n, name, plus) => `<td>${n == null ? "—" : num(n) + (plus ? "+" : "")}<small>${esc(name)}</small></td>`;
+    const table = `<table class="tax-table"><thead><tr><th></th>${[1, 2, 3, 4].map(i => `<th>${esc(t["taxL" + i])}</th>`).join("")}</tr></thead><tbody>
+      <tr><td>${esc(t.taxChina)}<small>2022</small></td>${X.china.levels.map((n, i) => cell(n, t.taxChinaLevels[i])).join("")}</tr>
+      <tr><td>${esc(t.taxIsco)}<small>2008</small></td>${X.isco.levels.map((n, i) => cell(n, t.taxIscoLevels[i])).join("")}</tr>
+      <tr><td>${esc(t.taxLightcast)}</td>${t.taxLightcastLevels.map((nm, i) => cell(i === 3 ? fine : null, i === 3 ? t.taxLightcastNote : nm, i === 3)).join("")}</tr>
+    </tbody></table>`;
+    /* 最粗一级的名称 */
+    const tops = `<div class="tax-cols">
+      <div><h3 class="tax-h">${esc(t.taxChina)}</h3><ul class="tax-top">${X.china.top.map((p, i) => `<li><code>${i + 1}</code><span>${esc(zh ? p[0] : p[1])}</span></li>`).join("")}</ul></div>
+      <div><h3 class="tax-h">${esc(t.taxIsco)}</h3><ul class="tax-top">${X.isco.top.map((p, i) => `<li><code>${i}</code><span>${zh ? `${esc(p[0])}<small>${esc(p[1])}</small>` : esc(p[1])}</span></li>`).join("")}</ul>${t.taxIscoZhNote ? `<p class="tax-note">${esc(t.taxIscoZhNote)}</p>` : ""}</div>
+    </div>`;
+    $("#taxBody").innerHTML = `<div><h3 class="tax-h">${esc(t.taxScaleH)}</h3><div class="tax-bars">${bars}</div></div>` +
+      `<div><h3 class="tax-h">${esc(t.taxLevelsH)}</h3>${table}</div>` +
+      `<div><h3 class="tax-h">${esc(t.taxTopH)}</h3>${tops}</div>` +
+      `<div><h3 class="tax-h">${esc(t.taxScopeH)}</h3><p class="tax-note">${esc(fill(t.taxScope, { C: num(X.china.levels[3]), I: num(X.isco.levels[3]), A: alive, E: extinct }))}</p></div>`;
+  }
+
   /* ================= 初始化 ================= */
   (function init() {
-    const t = A.L(), labels = { timeline: t.view_timeline, tour: t.view_tour, tree: t.view_tree };
+    const t = A.L(), labels = { timeline: t.view_timeline, tour: t.view_tour, tree: t.view_tree, tax: t.view_tax };
     for (const b of document.querySelectorAll("#viewSeg button")) {
       b.textContent = labels[b.dataset.view];
       b.addEventListener("click", () => setView(b.dataset.view));

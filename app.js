@@ -641,7 +641,7 @@
     for (const lab of document.querySelectorAll("#modeSeg label")) $("span", lab).textContent = t["mode_" + lab.querySelector("input").value];
     $("#q").placeholder = t.searchPh; $("#q").setAttribute("aria-label", t.searchPh);
     $("#reg").setAttribute("aria-label", t.regionLabel);
-    $("#viewTimeline").setAttribute("aria-label", t.view_timeline); $("#viewCanvas").setAttribute("aria-label", t.view_tour); $("#treeSvg").setAttribute("aria-label", t.view_tree);
+    $("#viewTimeline").setAttribute("aria-label", t.view_timeline); $("#viewCanvas").setAttribute("aria-label", t.view_tour); $("#treeSvg").setAttribute("aria-label", t.view_tree); $("#viewTax").setAttribute("aria-label", t.view_tax);
     $("#btnFit").textContent = t.btnFit;
     $("#btn1700").textContent = t.btn1700;
     $("#btn2000").textContent = t.btn2000;
@@ -650,7 +650,7 @@
     $("#hint").textContent = t.hint;
     $("#legend").innerHTML = t.legend;
     $("#notesH").textContent = t.notesH;
-    $("#notesBody").innerHTML = t.notesBody;
+    $("#notesBody").innerHTML = t.notesBody + t.scopeNote;
     $("#sourcesH").textContent = t.sourcesH;
     $("#srcList").innerHTML = D.sources.map(s => `<li><a href="${s.u}" target="_blank" rel="noopener">${srcLabel(s)}<span class="ext">↗</span></a></li>`).join("");
 

@@ -4,13 +4,14 @@
 
 An interactive single-page timeline of how occupations emerge, derive from one another and die out, from hunting and gathering to artificial intelligence.
 
-- **Three views** (sharing one detail panel and one set of filters):
+- **Four views** (sharing one detail panel):
   - **Timeline**: a dynasty-style timeline with non-linear compression, a sticky era header and a sticky year axis
   - **Tour**: a Prezi-like zooming canvas of 18 chapter frames, with the camera moving between the overview and a single chapter; ← → to change chapter, Esc for the overview
   - **Family tree**: a lineage tree of every derivation; click a node to highlight its whole lineage
+  - **Classifications**: side-by-side counts of China's 2022 Occupational Classification Dictionary (8 / 79 / 450 / 1,639), the ILO's ISCO-08 (10 / 43 / 130 / 436) and Lightcast (1,800+), with a note on why this chart holds only a sample
 - **Bilingual** (中文 / English, switch at the top right): interface, data, tour text and source list are all localized
 - **16 countries/regions**, each used as a filter: China, Japan, Korea, India, the Middle East, Egypt, Central Asia, Mesoamerica, Rome and the countries of Europe and North America
-- **95 occupations** in 10 categories across 8 eras, each with references
+- **95 sampled occupations** in 10 categories across 8 eras, each with references. This is not a classification: entries were chosen for datable origins, not for coverage
 - Interaction: Ctrl/⌘ + scroll (or a trackpad pinch) zooms the timeline, drag to pan, click an occupation for its dates, lineage and sources
 - Fully static, with no dependencies and no build step
 

@@ -580,8 +580,48 @@ window.OCC = {
     { l: "新民周刊 · 镖师往事(2024)", lEn: "Xinmin Weekly · Memories of the biaoshi (2024)", u: "https://www.xinminweekly.com.cn/shehui/2024/06/11/22202.html" },
     { l: "UNESCO · 非物质文化遗产名录(鹰猎,2010年列入)", lEn: "UNESCO · Intangible Cultural Heritage (Falconry, inscribed 2010)", u: "https://ich.unesco.org/en/RL/falconry-a-living-human-heritage-01220" },
     { l: "Wikipedia · 各职业词条(门户与交叉核对)", lEn: "Wikipedia · occupation articles (portals & cross-checks)", u: "https://www.wikipedia.org/" },
-    { l: "延伸阅读:C. Frey & M. Osborne, The Future of Employment(2013,自动化替代)", lEn: "Further reading: C. Frey & M. Osborne, The Future of Employment (2013)", u: "https://www.oxfordmartin.ox.ac.uk/publications/the-future-of-employment/" }
+    { l: "延伸阅读:C. Frey & M. Osborne, The Future of Employment(2013,自动化替代)", lEn: "Further reading: C. Frey & M. Osborne, The Future of Employment (2013)", u: "https://www.oxfordmartin.ox.ac.uk/publications/the-future-of-employment/" },
+    { tax: true, l: "人力资源社会保障部等 · 颁布《中华人民共和国职业分类大典(2022年版)》的通知(人社部发〔2022〕68号)", lEn: "MOHRSS et al. · Decree promulgating the PRC Occupational Classification Dictionary, 2022 edition (Document 68)", u: "https://www.mohrss.gov.cn/SYrlzyhshbzb/rencairenshi/zcwj/RCDWJSzonghe/202211/t20221103_489285.html" },
+    { tax: true, l: "人力资源和社会保障部 · 2022版《职业分类大典》新闻发布会(2022):8个大类、1639个职业", lEn: "MOHRSS · Press conference on the 2022 edition (2022): 8 major categories, 1,639 occupations", u: "https://www.ncss.cn/ncss/jydt/jy/202210/20221011/2224937008.html" },
+    { tax: true, l: "《中华人民共和国职业分类大典(2022年版)·应用指南》:79个中类、450个小类", lEn: "Application Guide to the Dictionary (2022 edition): 79 mid-level and 450 sub-categories", u: "https://books.google.com/books/about/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E8%81%8C%E4%B8%9A%E5%88%86%E7%B1%BB%E5%A4%A7%E5%85%B8.html?id=251g0AEACAAJ" },
+    { tax: true, l: "国际劳工组织 · 国际标准职业分类 ISCO-08:结构、组定义与对应表", lEn: "ILO · International Standard Classification of Occupations 2008 (ISCO-08): Structure, group definitions and correspondence tables", u: "https://www.ilo.org/publications/international-standard-classification-occupations-2008-isco-08-structure" },
+    { tax: true, l: "Lightcast · 职业分类体系(企业自述:1,800 余种专门职业)", lEn: "Lightcast · Occupation Taxonomy (company figure: over 1,800 specialized occupations)", u: "https://lightcast.io/taxonomies/occupation-taxonomy" }
   ],
+  /* 现行职业分类体系(“职业分类”视图用)。levels:由粗到细各级的数量;top:最粗一级的名称 [中文, 英文]。
+   *  china     《中华人民共和国职业分类大典(2022年版)》正式版数字(2022 年 7 月公示稿为 79 / 449 / 1636)
+   *  isco      国际劳工组织《国际标准职业分类 ISCO-08》,中文名为参考译名
+   *  lightcast 企业自述,只公开最细一级的数字 */
+  taxonomy: {
+    china: {
+      levels: [8, 79, 450, 1639],
+      top: [
+        ["党的机关、国家机关、群众团体和社会组织、企事业单位负责人", "Heads of Party and state organs, mass organisations, social organisations, enterprises and institutions"],
+        ["专业技术人员", "Professionals"],
+        ["办事人员和有关人员", "Clerical and related workers"],
+        ["社会生产服务和生活服务人员", "Social production and living service workers"],
+        ["农、林、牧、渔业生产及辅助人员", "Agriculture, forestry, animal husbandry and fishery production and auxiliary workers"],
+        ["生产制造及有关人员", "Production and manufacturing workers"],
+        ["军队人员", "Military personnel"],
+        ["不便分类的其他从业人员", "Other workers not elsewhere classified"]
+      ]
+    },
+    isco: {
+      levels: [10, 43, 130, 436],
+      top: [
+        ["军人", "Armed forces occupations"],
+        ["经理", "Managers"],
+        ["专业人员", "Professionals"],
+        ["技术人员和辅助专业人员", "Technicians and associate professionals"],
+        ["文书辅助人员", "Clerical support workers"],
+        ["服务和销售人员", "Services and sales workers"],
+        ["农业、林业和渔业熟练工人", "Skilled agricultural, forestry and fishery workers"],
+        ["手工业和相关行业工人", "Craft and related trades workers"],
+        ["设备操作员和装配工", "Plant and machine operators and assemblers"],
+        ["简易职业", "Elementary occupations"]
+      ]
+    },
+    lightcast: { count: 1800, approx: true }
+  },
   i18n: {
     zh: {
       docTitle: "职业演化时间轴 · 从采集狩猎到人工智能",
@@ -589,12 +629,24 @@ window.OCC = {
       overline: "职业演化 · 交互图谱",
       subtitle: "从采集狩猎到人工智能 —— 世界职业的<b>产生</b>、<b>派生</b>与<b>消亡</b>。时间轴按时代非线性压缩,呈朝代图谱之形;悬停见概要,点击见来历与出处。",
       metaDesc: "世界职业的产生、派生与消亡:95 种职业、一万两千年的交互式时间轴,数据附可靠来源。",
-      statOccupations: "个职业", statRegions: "个国家 / 地区", statExtinct: "个已消亡", statYears: "时间跨度", statSpan: "约 {Y} 年",
+      statOccupations: "个职业样例", statRegions: "个国家 / 地区", statExtinct: "个已消亡", statYears: "时间跨度", statSpan: "约 {Y} 年",
       occupationLabel: "职业档案",
       hint: "Ctrl/⌘ + 滚轮缩放 · 拖动平移 · 点击职业条看详情与来源",
-      view_timeline: "时间轴", view_tour: "导览", view_tree: "演化树",
+      view_timeline: "时间轴", view_tour: "导览", view_tree: "演化树", view_tax: "职业分类",
       tourHint: "滚轮缩放 · 拖动平移 · 点击画框进入章节 · ← → 切换章节 · Esc 回到总览",
       treeHint: "点击节点高亮整条谱系并查看详情 · 点击空白处取消",
+      taxOverline: "对照", taxTitle: "今日的职业分类",
+      taxIntro: "三个体系都在给“现在的职业”编号归类,但统计单位与本图不同:它们清点现存的岗位名称,本图只收录能查到生卒年份的样例。下面的数量不能直接相加,也不能逐条对应。",
+      taxScaleH: "最细一级的数量对比", taxLevelsH: "层级由粗到细", taxTopH: "最粗一级有哪些",
+      taxChina: "中国《职业分类大典》(2022年版)", taxIsco: "国际劳工组织 ISCO-08", taxLightcast: "Lightcast 职业分类(企业)", taxSelf: "本图条目",
+      taxL1: "一级", taxL2: "二级", taxL3: "三级", taxL4: "四级(最细)",
+      taxChinaLevels: ["大类", "中类", "小类", "职业"], taxIscoLevels: ["主要群体", "次主要群体", "小群体", "单位组"], taxLightcastLevels: ["职业领域", "职业群", "职业", "专门职业"],
+      taxLightcastNote: "专门职业,企业自述数字", taxSelfNote: "其中现存 {A} 个、已消亡 {E} 个", taxIscoZhNote: "中文名为参考译名,以 ILO 的英文名称为准。",
+      taxScopeH: "本图为什么只有这些条目",
+      taxScope: "中国大典收录 {C} 个职业,ISCO-08 有 {I} 个单位组,这里都只选了少数样例。条目入选的条件是:出现年份有来源可查;多数有可查的消亡年份或派生关系;地区与类别尽量分散。现存的 {A} 个只占现行职业的一小部分,已消亡的 {E} 个则不在任何现行分类里。",
+      scopeNote: "<br><br><b>收录范围。</b>本图不是职业分类,现行职业并未收齐:中国《职业分类大典》(2022年版)收录 1639 个职业,ISCO-08 有 436 个单位组。这里的每个条目都是按“出现年份有来源可查、多数有可查的消亡年份或派生关系”选出的样例,对照见“职业分类”视图。",
+      taxLegend: "<p class=\"overline\">对照</p><div class=\"lg-row\"><span class=\"sw sw-bar\"></span><span>条形长度:各体系最细一级的数量,按线性比例</span></div><div class=\"lg-row\"><span class=\"sw sw-bar accent\"></span><span>本图条目:不是分类,是有生卒年份的样例</span></div><p class=\"lg-note\">“1,800+”是企业自述的下限。各体系最细一级的划分标准不同,数量不能相加。</p>",
+      taxHint: "数字取自各体系的官方页面,出处见页末“主要来源”",
       overviewBtn: "总览", prevChapter: "上一章", nextChapter: "下一章",
       treeOverline: "派生关系", treeTitle: "演化树",
       treeIntro: "箭头由父职业指向它派生出的职业。实色节点延续至今,虚线节点已消亡;左侧年份是该谱系起源职业的出现时间。点击节点查看详情并高亮整条谱系,点击空白处取消。",
@@ -619,12 +671,24 @@ window.OCC = {
       overline: "An interactive atlas of work",
       subtitle: "From hunter-gatherers to AI — how the world's occupations <b>emerged</b>, <b>evolved</b> and <b>died out</b>. The timeline is non-linearly compressed by era; hover for a summary, click for lineage and sources.",
       metaDesc: "How the world's occupations emerged, derived from one another and died out: an interactive timeline of 95 occupations over 12,000 years, with sources.",
-      statOccupations: "occupations", statRegions: "countries & regions", statExtinct: "extinct", statYears: "time span", statSpan: "c. {Y} yrs",
+      statOccupations: "sampled occupations", statRegions: "countries & regions", statExtinct: "extinct", statYears: "time span", statSpan: "c. {Y} yrs",
       occupationLabel: "Occupation",
       hint: "Ctrl/⌘ + scroll to zoom · drag to pan · click a bar for details and sources",
-      view_timeline: "Timeline", view_tour: "Tour", view_tree: "Family tree",
+      view_timeline: "Timeline", view_tour: "Tour", view_tree: "Family tree", view_tax: "Classifications",
       tourHint: "Scroll to zoom · drag to pan · click a frame to enter a chapter · ← → to navigate · Esc for overview",
       treeHint: "Click a node to highlight its lineage and see details · click empty space to clear",
+      taxOverline: "In context", taxTitle: "How occupations are classified today",
+      taxIntro: "Three systems number and sort the jobs of today, but their unit differs from this chart: they count current job titles, while this chart only samples occupations whose rise and fall can be dated. The counts below cannot be added up or matched one to one.",
+      taxScaleH: "Count at the finest level", taxLevelsH: "Hierarchy, broadest to finest", taxTopH: "The broadest level",
+      taxChina: "China · Occupational Classification Dictionary (2022 edition)", taxIsco: "ILO · ISCO-08", taxLightcast: "Lightcast Occupation Taxonomy (company)", taxSelf: "This chart",
+      taxL1: "Level 1", taxL2: "Level 2", taxL3: "Level 3", taxL4: "Level 4 (finest)",
+      taxChinaLevels: ["major categories", "mid-level categories", "sub-categories", "occupations"], taxIscoLevels: ["major groups", "sub-major groups", "minor groups", "unit groups"], taxLightcastLevels: ["career areas", "occupation groups", "occupations", "specialized occupations"],
+      taxLightcastNote: "specialized occupations, company figure", taxSelfNote: "{A} extant, {E} extinct", taxIscoZhNote: "",
+      taxScopeH: "Why this chart has so few entries",
+      taxScope: "The Chinese Dictionary lists {C} occupations and ISCO-08 has {I} unit groups; this chart takes only a few samples from each. An entry qualifies when its first appearance can be sourced, and in most cases its end or its parent occupation can be sourced too, spread across regions and categories. The {A} extant entries are a small share of current occupations, and the {E} extinct ones appear in no current classification.",
+      scopeNote: "<br><br><b>Scope.</b> This chart is not a classification and does not cover every current occupation: China's Occupational Classification Dictionary (2022 edition) lists 1,639 occupations and ISCO-08 has 436 unit groups. Every entry here is a sample chosen because its first appearance can be sourced and, in most cases, its end or parent occupation can be too. See the Classifications view for the comparison.",
+      taxLegend: "<p class=\"overline\">In context</p><div class=\"lg-row\"><span class=\"sw sw-bar\"></span><span>Bar length: the count at each system's finest level, on a linear scale</span></div><div class=\"lg-row\"><span class=\"sw sw-bar accent\"></span><span>This chart: not a classification, but dated samples</span></div><p class=\"lg-note\">“1,800+” is the company's own lower bound. Each system draws its finest level differently, so the counts cannot be added up.</p>",
+      taxHint: "Counts come from each system's own publications; sources are listed at the foot of the page",
       overviewBtn: "Overview", prevChapter: "Previous chapter", nextChapter: "Next chapter",
       treeOverline: "Lineages", treeTitle: "Family tree",
       treeIntro: "Arrows run from a parent occupation to the one it derived. Solid nodes are still extant, dashed nodes extinct; the year at left marks when each lineage's root occupation appeared. Click a node for details and to highlight its lineage; click empty space to clear.",

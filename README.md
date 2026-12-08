@@ -1,54 +1,55 @@
-# 职业演化时间轴 / Occupations Through Time
+# Occupations Through Time
 
-单页交互式可视化:世界职业的产生、派生与消亡,从采集狩猎到人工智能。
-An interactive single-page timeline of how occupations emerge, derive and die out.
+[中文版](README.zh-CN.md)
 
-- **三种视图**(共用右侧详情面板与筛选):
-  - **时间轴**:朝代式非线性压缩的时间轴,表头吸顶、年份轴吸底
-  - **导览**:类 Prezi 的缩放画布,18 个章节画框,镜头在总览与单章之间推拉;← → 翻章,Esc 回总览
-  - **演化树**:全部派生关系的谱系树,点击节点高亮整条谱系
-- **双语**(中文 / English,右上角切换):界面、数据、章节文案、来源清单全部本地化
-- **16 个国家/地区**标注 + 地区筛选:中国、日本、韩国、印度、中东、埃及、中亚、中美洲、罗马、欧美诸国
-- **95 个职业**、10 个分类、8 个时代,每个条目附参考来源
-- 交互:Ctrl/⌘ + 滚轮(或触控板双指捏合)缩放时间轴,拖动平移,点击职业条查看年代、派生链与来源
-- 纯静态、零依赖、零构建
+An interactive single-page timeline of how occupations emerge, derive from one another and die out, from hunting and gathering to artificial intelligence.
 
-## 文件
+- **Three views** (sharing one detail panel and one set of filters):
+  - **Timeline**: a dynasty-style timeline with non-linear compression, a sticky era header and a sticky year axis
+  - **Tour**: a Prezi-like zooming canvas of 18 chapter frames, with the camera moving between the overview and a single chapter; ← → to change chapter, Esc for the overview
+  - **Family tree**: a lineage tree of every derivation; click a node to highlight its whole lineage
+- **Bilingual** (中文 / English, switch at the top right): interface, data, tour text and source list are all localized
+- **16 countries/regions**, each used as a filter: China, Japan, Korea, India, the Middle East, Egypt, Central Asia, Mesoamerica, Rome and the countries of Europe and North America
+- **95 occupations** in 10 categories across 8 eras, each with references
+- Interaction: Ctrl/⌘ + scroll (or a trackpad pinch) zooms the timeline, drag to pan, click an occupation for its dates, lineage and sources
+- Fully static, with no dependencies and no build step
 
-| 文件 | 内容 |
+## Files
+
+| File | Contents |
 |---|---|
-| `data.js` | 数据集:时代、分类、地区、95 个职业(双语简介、年份精度、派生关系、来源)、导览章节、界面文案(中/英) |
-| `app.js` | 时间轴渲染与交互:自适应标签与刻度、筛选、详情面板、视图动画;并通过 `window.OCCApp` 向扩展视图提供接口 |
-| `views.js` | 扩展视图:导览画布、演化树、视图切换 |
-| `index.html` / `styles.css` | 页面骨架与视觉系统(暖纸底、细线、胶囊分段控件) |
+| `data.js` | The dataset: eras, categories, regions, 95 occupations (bilingual descriptions, date precision, derivations, sources), tour chapters and UI strings (zh/en) |
+| `app.js` | Timeline rendering and interaction: adaptive labels and ticks, filters, detail panel, view animations. Exposes `window.OCCApp` for the extra views |
+| `views.js` | Extra views: tour canvas, family tree, view switching |
+| `index.html` / `styles.css` | Page skeleton and visual system (warm paper background, hairlines, pill-shaped segmented controls) |
 
-## 数据可靠性
+## Data reliability
 
-- 年份分两级并明示:精确年份(有文献记载)与"约"(十年级或百年级,多为考古断代或学界通说)
-- 官方文件:人社部新职业公告(人社厅发〔2019〕48号等,gov.cn 链接)
-- 机构与媒体:中国邮政报、中国文化研究院(驿传史)、人民网、新民周刊(镖局)
-- 百科交叉核对:Wikipedia(门户性来源);UNESCO 非遗名录
-- 导览章节的解说只复述对应条目简介中已有的事实,不引入新的断言
-- "消亡"指该职业作为主要就业形态退出历史,不排除个别从业者延续
+- Dates come in two explicitly marked levels: exact years (documented) and "c." (decade- or century-level, mostly archaeological dating or scholarly consensus)
+- Official documents: new-occupation announcements from China's Ministry of Human Resources and Social Security (for example 人社厅发〔2019〕48号, linked on gov.cn)
+- Institutions and media: China Post News, the Chinese Culture Research Institute (postal relay history), People's Daily Online, Xinmin Weekly (armed escorts)
+- Cross-checked against encyclopedias: Wikipedia (as a portal source) and the UNESCO Intangible Cultural Heritage lists
+- Tour chapter text only restates facts already present in the occupation entries; it introduces no new claims
+- "Extinct" means the occupation retired as a major form of employment; individual practitioners may have continued
 
-纠错欢迎提 issue / PR,数据集中在 `data.js`。
+Corrections are welcome as an issue or PR. All data lives in `data.js`.
 
-## 本地运行
+## Running locally
 
 ```bash
 python -m http.server 8000
-# 打开 http://localhost:8000
+# Open http://localhost:8000
 ```
 
-## 更新前端文件时
+## When updating front-end files
 
-`index.html` 以 `?v=日期` 引用 `styles.css` / `data.js` / `app.js` / `views.js`,用于绕过浏览器的启发式缓存。改动这四个文件后,请同步更新这几处版本号。
+`index.html` references `styles.css`, `data.js`, `app.js` and `views.js` with `?v=<date>` to bypass heuristic browser caching. After changing any of these four files, update the version string in every place it appears.
 
-导览画框展开后的高度在 `views.js`(`FH`)与 `styles.css`(`.frame.active` 的 `height`)两处各写了一次,修改时需保持一致。
+The expanded height of a tour frame is written twice, in `views.js` (`FH`) and in `styles.css` (`.frame.active` `height`). Keep the two in sync.
 
-## 部署(可选)
+## Deployment (optional)
 
-仓库当前为私有,未开启在线部署。将来若要上线:把仓库改为公开(或升级套餐),在仓库设置里将 Pages 来源设为 **GitHub Actions**,并加入如下 `.github/workflows/deploy.yml`:
+The repository is currently private and has no online deployment. To go live later: make the repository public (or upgrade the plan), set the Pages source to **GitHub Actions** in the repository settings, and add this `.github/workflows/deploy.yml`:
 
 ```yaml
 name: Deploy to GitHub Pages

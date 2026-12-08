@@ -47,9 +47,9 @@ python -m http.server 8000
 
 The expanded height of a tour frame is written twice, in `views.js` (`FH`) and in `styles.css` (`.frame.active` `height`). Keep the two in sync.
 
-## Deployment (optional)
+## Deployment
 
-The repository is currently private and has no online deployment. To go live later: make the repository public (or upgrade the plan), set the Pages source to **GitHub Actions** in the repository settings, and add this `.github/workflows/deploy.yml`:
+The site is live at https://zhaoboqiang.github.io/occupations/ . Every push to `main` publishes the repository root through GitHub Actions (`.github/workflows/deploy.yml`), with Pages set to the **GitHub Actions** source.
 
 ```yaml
 name: Deploy to GitHub Pages

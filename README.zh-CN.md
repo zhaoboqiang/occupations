@@ -47,9 +47,9 @@ python -m http.server 8000
 
 导览画框展开后的高度在 `views.js`(`FH`)与 `styles.css`(`.frame.active` 的 `height`)两处各写了一次,修改时需保持一致。
 
-## 部署(可选)
+## 部署
 
-仓库当前为私有,未开启在线部署。将来若要上线:把仓库改为公开(或升级套餐),在仓库设置里将 Pages 来源设为 **GitHub Actions**,并加入如下 `.github/workflows/deploy.yml`:
+站点已上线:https://zhaoboqiang.github.io/occupations/ 。每次推送 `main` 都会通过 GitHub Actions(`.github/workflows/deploy.yml`)把仓库根目录发布出去,Pages 来源为 **GitHub Actions**。
 
 ```yaml
 name: Deploy to GitHub Pages

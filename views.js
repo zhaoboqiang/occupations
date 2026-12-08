@@ -33,7 +33,7 @@
     $("#viewTree").hidden = next !== "tree";
     for (const b of document.querySelectorAll("#viewSeg button")) b.classList.toggle("on", b.dataset.view === next);
     const t = A.L();
-    $("#hint").textContent = next === "tour" ? t.tourHint : t.hint;
+    $("#hint").textContent = next === "tour" ? t.tourHint : next === "tree" ? t.treeHint : t.hint;
     A.setSelect(null);
     $("#panelBody").innerHTML = next === "timeline" ? `<div id="legend">${t.legend}</div>` : t[next + "Legend"];
     if (next === "tour") { // 窄屏上总览贴片过小(看不清也点不中),直接进入第一章,用章节卡翻页
@@ -262,7 +262,7 @@
   function showTreeTip(it, node) {
     const tip = $("#treeTip"), cat = A.catById.get(it.c);
     const host = $(".tree-card").getBoundingClientRect(), r = node.getBoundingClientRect();
-    tip.innerHTML = `<div class="tip-head"><i class="dot" style="background:${cat.color}"></i><b>${A.nm(it)}</b><span>${A.altNm(it)}</span></div>` +
+    tip.innerHTML = `<div class="tip-head"><i class="dot" style="background:${cat.color}"></i><b>${A.nm(it)}</b>${A.altNm(it) ? `<span>${A.altNm(it)}</span>` : ""}</div>` +
       `<div class="tip-meta">${A.fmtSpan(it)} · ${A.regionNm(it.g)} · ${A.catNm(cat)}</div><div class="tip-desc">${A.ds(it)}</div>`;
     tip.classList.add("show");
     let left = r.right - host.left + 12;

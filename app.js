@@ -27,10 +27,12 @@
   if (lang !== "zh" && lang !== "en") lang = /^zh/i.test(navigator.language) ? "zh" : "en";
   document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
   document.title = D.i18n[lang].docTitle;
+  document.querySelector("meta[name=description]").content = D.i18n[lang].metaDesc;
   const L = () => D.i18n[lang];
   const zh = () => lang === "zh";
   const nm = it => (zh() ? it.n : it.en);
-  const altNm = it => (zh() ? it.en : it.n); // 副标题用另一语言的名称
+  /* 副名:只在另一语言正是该职业的本名时出现——中文界面给非中国职业配英文名,英文界面给中国职业配中文名 */
+  const altNm = it => (zh() ? (it.g === "CN" ? "" : it.en) : it.g === "CN" ? it.n : "");
   const ds = it => (zh() ? it.desc : it.dEn);
   const eraNm = e => (zh() ? e.name : e.nameEn);
   const eraNote = e => (zh() ? e.note : e.noteEn);
@@ -70,8 +72,9 @@
   }
   function refHref(r) {
     if (r.u) return r.u;
-    if (r.w) return "https://en.wikipedia.org/wiki/" + encodeURIComponent(r.w.replace(/ /g, "_"));
-    if (r.wz) return "https://zh.wikipedia.org/wiki/" + encodeURIComponent(r.wz);
+    const wiki = zh() ? ["wz", "w"] : ["w", "wz"]; // 维基链接优先用界面语言的版本
+    const k = wiki.find(key => r[key]);
+    if (k) return (k === "w" ? "https://en.wikipedia.org/wiki/" : "https://zh.wikipedia.org/wiki/") + encodeURIComponent(r[k].replace(/ /g, "_"));
     if (r.b) return "https://www.britannica.com/topic/" + r.b.replace(/ /g, "-");
     return "#";
   }
@@ -529,7 +532,7 @@
     setHover(it);
     if (it) {
       const c = catById.get(it.c);
-      tip.innerHTML = `<div class="tip-head"><i class="dot" style="background:${c.color}"></i><b>${nm(it)}</b><span>${altNm(it)}</span></div>` +
+      tip.innerHTML = `<div class="tip-head"><i class="dot" style="background:${c.color}"></i><b>${nm(it)}</b>${altNm(it) ? `<span>${altNm(it)}</span>` : ""}</div>` +
         `<div class="tip-meta">${fmtSpan(it)} · ${regionNm(it.g)} · ${catNm(c)}</div><div class="tip-desc">${ds(it)}</div>`;
       tip.classList.add("show");
       const x0 = scroller.clientLeft + ev.clientX - scroller.getBoundingClientRect().left;
@@ -584,7 +587,7 @@
     const body = $("#panelBody");
     body.innerHTML = `
       <p class="overline">${t.occupationLabel}</p>
-      <h2>${nm(it)} <small>${altNm(it)}</small></h2>
+      <h2>${nm(it)}${altNm(it) ? ` <small>${altNm(it)}</small>` : ""}</h2>
       <p class="meta"><span class="tag" style="--c:${c.color}">${catNm(c)}</span><span class="region">${regionNm(it.g)}</span>
       <span class="status ${alive ? "alive" : "extinct"}">${fmtSpan(it)} · ${alive ? t.aliveWord : t.extinctWord}</span></p>
       <p class="desc">${ds(it)}</p>
@@ -638,6 +641,7 @@
     for (const lab of document.querySelectorAll("#modeSeg label")) $("span", lab).textContent = t["mode_" + lab.querySelector("input").value];
     $("#q").placeholder = t.searchPh; $("#q").setAttribute("aria-label", t.searchPh);
     $("#reg").setAttribute("aria-label", t.regionLabel);
+    $("#viewTimeline").setAttribute("aria-label", t.view_timeline); $("#viewCanvas").setAttribute("aria-label", t.view_tour); $("#treeSvg").setAttribute("aria-label", t.view_tree);
     $("#btnFit").textContent = t.btnFit;
     $("#btn1700").textContent = t.btn1700;
     $("#btn2000").textContent = t.btn2000;

@@ -641,7 +641,7 @@
     for (const lab of document.querySelectorAll("#modeSeg label")) $("span", lab).textContent = t["mode_" + lab.querySelector("input").value];
     $("#q").placeholder = t.searchPh; $("#q").setAttribute("aria-label", t.searchPh);
     $("#reg").setAttribute("aria-label", t.regionLabel);
-    $("#viewTimeline").setAttribute("aria-label", t.view_timeline); $("#viewCanvas").setAttribute("aria-label", t.view_tour); $("#treeSvg").setAttribute("aria-label", t.view_tree); $("#viewTax").setAttribute("aria-label", t.view_tax);
+    $("#viewTimeline").setAttribute("aria-label", t.view_timeline); $("#viewCanvas").setAttribute("aria-label", t.view_tour); $("#treeSvg").setAttribute("aria-label", t.view_tree); $("#viewTax").setAttribute("aria-label", t.view_tax); $("#viewCatalog").setAttribute("aria-label", t.view_catalog);
     $("#btnFit").textContent = t.btnFit;
     $("#btn1700").textContent = t.btn1700;
     $("#btn2000").textContent = t.btn2000;

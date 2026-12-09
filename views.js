@@ -3,6 +3,7 @@
  *    总览时画框是紧凑贴片,推近后展开为"标题 + 解说 + 职业卡片"的一章。
  *    支持滚轮缩放、拖动平移、键盘翻章。
  *  - 演化树:全部派生关系的谱系树,点击节点高亮整条谱系。
+ *  - 职业大全:现行职业分类的完整层级,实现在 catalog.js,这里只负责切换。
  * 依赖 app.js 暴露的 window.OCCApp;两个视图与时间轴共用右侧详情面板和筛选。
  */
 (function () {
@@ -24,7 +25,7 @@
   let mode = "timeline";
   function setView(next) {
     if (next === mode) return;
-    A.hideTip(); hideTreeTip();
+    A.hideTip(); hideTreeTip(); $("#catTip").classList.remove("show");
     if (mode === "timeline") A.timeline.save();
     mode = next;
     document.body.classList.toggle("view-alt", next !== "timeline"); // 其他视图下刊头收缩,让舞台占满首屏
@@ -32,12 +33,14 @@
     $("#viewCanvas").hidden = next !== "tour";
     $("#viewTree").hidden = next !== "tree";
     $("#viewTax").hidden = next !== "tax";
+    $("#viewCatalog").hidden = next !== "catalog";
     for (const b of document.querySelectorAll("#viewSeg button")) b.classList.toggle("on", b.dataset.view === next);
     const t = A.L();
-    $("#hint").textContent = next === "tour" ? t.tourHint : next === "tree" ? t.treeHint : next === "tax" ? t.taxHint : t.hint;
+    $("#hint").textContent = next === "tour" ? t.tourHint : next === "tree" ? t.treeHint : next === "tax" ? t.taxHint : next === "catalog" ? t.catHint : t.hint;
     A.setSelect(null);
-    $("#panelBody").innerHTML = next === "timeline" ? `<div id="legend">${t.legend}</div>` : t[next + "Legend"];
+    $("#panelBody").innerHTML = next === "timeline" ? `<div id="legend">${t.legend}</div>` : next === "catalog" ? t.catLegend : t[next + "Legend"];
     if (next === "tax") buildTax();
+    if (next === "catalog") window.OCCCatalog.show(); // 需在可见状态下渲染:量字宽、量容器宽度
     if (next === "tour") { // 窄屏上总览贴片过小(看不清也点不中),直接进入第一章,用章节卡翻页
       if (!canvasBuilt) buildCanvas();
       if (window.innerWidth <= 760 && active < 0) go(0, false); else layoutCanvas(false);
@@ -46,6 +49,7 @@
     if (next === "timeline") A.timeline.showFull(true); // 回到离开时间轴时的视图
     A.refresh();
   }
+  A.setView = setView; // 供“职业大全”的详情面板跳回时间轴
 
   /* ================= 导览:缩放画布 ================= */
   let canvasBuilt = false, active = -1; // active: 当前推近的章节序号,-1 为总览或自由浏览
@@ -307,11 +311,12 @@
       `<div><h3 class="tax-h">${esc(t.taxLevelsH)}</h3>${table}</div>` +
       `<div><h3 class="tax-h">${esc(t.taxTopH)}</h3>${tops}</div>` +
       `<div><h3 class="tax-h">${esc(t.taxScopeH)}</h3><p class="tax-note">${esc(fill(t.taxScope, { C: num(X.china.levels[3]), I: num(X.isco.levels[3]), A: alive, E: extinct }))}</p></div>`;
+    $("#taxBody").insertAdjacentHTML("beforeend", `<div><h3 class="tax-h">${esc(t.taxScopeH)}</h3><p class="tax-note">${esc(fill(t.taxScope, { C: num(X.china.levels[3]), I: num(X.isco.levels[3]), A: alive, E: extinct }))}</p><button class="pill" type="button" data-goto="catalog">${esc(t.catOpenCatalog)} →</button></div>`);
   }
 
   /* ================= 初始化 ================= */
   (function init() {
-    const t = A.L(), labels = { timeline: t.view_timeline, tour: t.view_tour, tree: t.view_tree, tax: t.view_tax };
+    const t = A.L(), labels = { timeline: t.view_timeline, tour: t.view_tour, tree: t.view_tree, tax: t.view_tax, catalog: t.view_catalog };
     for (const b of document.querySelectorAll("#viewSeg button")) {
       b.textContent = labels[b.dataset.view];
       b.addEventListener("click", () => setView(b.dataset.view));
@@ -342,6 +347,7 @@
     svg.addEventListener("pointerover", ev => { const n = ev.target.closest(".tnode"); if (n) showTreeTip(A.itemById.get(n.dataset.id), n); });
     svg.addEventListener("pointerout", ev => { if (ev.target.closest(".tnode")) hideTreeTip(); });
     $("#orphans").addEventListener("click", ev => { const p = ev.target.closest(".pill"); if (p) A.openPanel(A.itemById.get(p.dataset.id)); });
+    $("#taxBody").addEventListener("click", ev => { if (ev.target.closest("[data-goto=\"catalog\"]")) setView("catalog"); });
 
     A.onChange(() => { treeRefresh(); canvasRefresh(); });
 

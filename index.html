@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Occupations Through Time · From Hunter-Gatherers to AI</title>
-<meta name="description" content="How the world's occupations emerged, derived from one another and died out: an interactive timeline of 95 occupations over 12,000 years, with sources.">
+<meta name="description" content="How the world's occupations emerged, derived from one another and died out: an interactive timeline of 95 occupations over 12,000 years, with sources — plus the complete hierarchies of China's Occupational Classification Dictionary, ISCO-08 and Lightcast (3,906 entries).">
 <meta name="theme-color" content="#f3efe7">
-<link rel="stylesheet" href="styles.css?v=20261208b">
+<link rel="stylesheet" href="styles.css?v=20261208d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231f6f68'/%3E%3Cpath d='M22 38h56M22 62h34' stroke='%23fbf9f5' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -36,6 +36,7 @@
       <button data-view="tour" type="button"></button>
       <button data-view="tree" type="button"></button>
       <button data-view="tax" type="button"></button>
+      <button data-view="catalog" type="button"></button>
     </div>
     <div class="seg" id="modeSeg" role="radiogroup">
       <label><input type="radio" name="mode" value="all" checked><span></span></label>
@@ -122,6 +123,44 @@
         <div id="taxBody"></div>
       </div>
     </section>
+
+    <section id="viewCatalog" hidden>
+      <div class="cat-card">
+        <header class="tree-head">
+          <div>
+            <p class="overline" id="catOverline"></p>
+            <h2 id="catTitle"></h2>
+          </div>
+          <p id="catIntro"></p>
+        </header>
+        <div class="cat-bar">
+          <div class="seg" id="catSys">
+            <button type="button" data-sys="cn" class="on"></button>
+            <button type="button" data-sys="isco"></button>
+            <button type="button" data-sys="lot"></button>
+          </div>
+          <div class="seg" id="catShape">
+            <button type="button" data-shape="tree" class="on"></button>
+            <button type="button" data-shape="map"></button>
+          </div>
+          <label class="search cat-q">
+            <input id="catQ" type="search">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"></circle><path d="M10 10l3.5 3.5"></path></svg>
+          </label>
+          <span class="spacer"></span>
+          <div class="seg">
+            <button type="button" id="catExpandAll"></button>
+            <button type="button" id="catCollapseAll"></button>
+          </div>
+        </div>
+        <p class="cat-note" id="catNote"></p>
+        <p class="cat-count" id="catCount"></p>
+        <div id="catTree"><div class="cat-cols" id="catCols"></div></div>
+        <div class="cat-crumb" id="catCrumb" hidden></div>
+        <div id="catMap" hidden></div>
+        <div id="catTip" class="tipcard" role="status"></div>
+      </div>
+    </section>
   </div>
   <aside id="panel" aria-live="polite">
     <div id="panelBody">
@@ -141,8 +180,10 @@
   </div>
 </footer>
 
-<script src="data.js?v=20261208b"></script>
-<script src="app.js?v=20261208b"></script>
-<script src="views.js?v=20261208b"></script>
+<script src="data.js?v=20261208d"></script>
+<script src="catalog-data.js?v=20261208d"></script>
+<script src="app.js?v=20261208d"></script>
+<script src="catalog.js?v=20261208d"></script>
+<script src="views.js?v=20261208d"></script>
 </body>
 </html>

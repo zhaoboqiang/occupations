@@ -46,7 +46,7 @@
       sys.roots.forEach((r, i) => {
         const [h, s, l] = hsl(D.cats[(i + 3) % D.cats.length].color);
         r.tint = `hsl(${h} ${s}% ${l}%)`;
-        r.children.forEach((c, j) => { c.tint = `hsl(${h} ${s}% ${Math.min(78, Math.max(28, l + ((j % 5) - 2) * 9))}%)`; });
+        r.children.forEach((c, j) => { c.tint = `hsl(${h} ${s}% ${Math.min(80, Math.max(40, Math.min(l + 18, 64) + ((j % 5) - 2) * 7))}%)`; }); // 整体调亮,深浅有别但不发暗
         paint(r, r.tint);
       });
     }
@@ -127,7 +127,8 @@
       nodes.push(v);
       return y;
     };
-    for (const r of s.roots) { if (search && !r.hits) continue; place(r, 0); row++; } // 树与树之间空一行
+    const treeTops = []; // 每棵树第一行的行号;分隔线画在它上方那一空行的中间(根节点位于子树的垂直中点,不能用它的位置)
+    for (const r of s.roots) { if (search && !r.hits) continue; treeTops.push(row); place(r, 0); row++; } // 树与树之间空一行
     if (!nodes.length) {
       const tree = $("#catTree");
       tree.style.display = ""; $("#catMap").hidden = true; $("#catCrumb").hidden = true;
@@ -146,7 +147,8 @@
     const colX = colW.map((_, d) => colW.slice(0, d).reduce((a, b) => a + b, 0));
     const W = colW.reduce((a, b) => a + b, 0) + 6, H = (row - 1) * ROW + 20;
     const at = new Map(nodes.map(v => [v.n, v]));
-    let links = "", body = "", rules = "";
+    let links = "", body = "";
+    const rules = treeTops.slice(1).map(t => `<line class="rule" x1="0" x2="${W}" y1="${(t - 0.5) * ROW + 10}" y2="${(t - 0.5) * ROW + 10}"/>`).join("");
     const Y = v => v.y * ROW + ROW / 2 + 10;
     for (const v of nodes) { // 先算好截断后名称的实际宽度,连线才知道从父节点名称末尾的哪里出发
       const n = v.n, count = n.children.length && !search ? width(String(n.leaves)) + 14 : 0, badges = n.occ && n.flag ? n.flag.length * 15 : 0;
@@ -159,7 +161,6 @@
         const px = colX[parent.depth] + parent.end, py = Y(parent), dx = Math.max(10, (x - 7 - px) / 2);
         links += `<path class="lnk" d="M${px} ${py} C${px + dx} ${py} ${x - 7 - dx} ${y} ${x - 7} ${y}"/>`;
       }
-      if (n.parent === null && v.y) rules += `<line class="rule" x1="0" x2="${W}" y1="${(v.y - 0.5) * ROW + 10}" y2="${(v.y - 0.5) * ROW + 10}"/>`;
       const cls = ["node", n.parent === null ? "root" : "", n.occ ? "occ" : "", !n.children.length && !n.occ ? "res" : "", search && n.occ ? "match" : "", st.sel === n ? "sel" : ""].join(" ");
       const glyph = n.children.length
         ? `<circle class="tgl" r="4.5"/><text class="sign" y="0.5">${v.open ? "−" : "+"}</text>`
@@ -213,16 +214,20 @@
     $("#catTree").style.display = "none"; $("#catMap").hidden = false; // 先显示再量容器尺寸
     const W = Math.max(300, Math.floor(host.clientWidth)), H = Math.max(260, Math.floor(host.clientHeight));
     let out = "";
+    const plate = (x, y, w, h, head) => `<rect class="plate${head ? " head" : ""}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0, w).toFixed(1)}" height="${h}" rx="3"/>`; // 标签下的浅色底板:格子有深有浅,深色字直接压在上面看不清
     const leaf = (n, r) => {
       out += `<rect class="lf${n.dim ? " dim" : ""}${st.sel === n ? " on" : ""}" data-code="${n.code}" x="${r.x.toFixed(1)}" y="${r.y.toFixed(1)}" width="${Math.max(0, r.w - 0.6).toFixed(1)}" height="${Math.max(0, r.h - 0.6).toFixed(1)}" rx="1.5" fill="${n.tint}"/>`;
-      const label = r.h >= 13 ? fit(name(n), r.w - 5, 4) : ""; // 放不下 4 个字符就不写,免得满屏“Sy…”
-      if (label) out += `<text class="llbl" x="${(r.x + 3).toFixed(1)}" y="${(r.y + 10).toFixed(1)}">${esc(label)}</text>`;
+      const label = r.h >= 16 && r.w >= 40 ? fit(name(n), r.w - 12, 5) : ""; // 放不下 5 个字符就不写:三个字母加省略号认不出是什么
+      if (label) out += plate(r.x + 2, r.y + 1.5, Math.min(r.w - 4, width(label) + 7), 13) + `<text class="llbl" x="${(r.x + 5.5).toFixed(1)}" y="${(r.y + 11.3).toFixed(1)}">${esc(label)}</text>`;
     };
     const draw = (n, r, depth) => {
       if (!n.children.length) return leaf(n, r);
-      const head = r.h >= 38 && r.w >= 80 ? 17 : 0; // 放得下才写分组名
+      const head = r.h >= 40 && r.w >= 90 ? 19 : 0; // 放得下才写分组名
       out += `<rect class="grp" data-code="${n.code}" x="${r.x.toFixed(1)}" y="${r.y.toFixed(1)}" width="${r.w.toFixed(1)}" height="${r.h.toFixed(1)}" rx="2"/>`;
-      if (head) out += `<text class="glbl" x="${(r.x + 6).toFixed(1)}" y="${(r.y + 12).toFixed(1)}">${esc(fit(name(n) + "  " + n.leaves, r.w - 10, 3))}</text>`;
+      if (head) {
+        const label = fit(name(n) + "  " + n.leaves, r.w - 16, 4, true);
+        if (label) out += plate(r.x + 1, r.y + 1, Math.min(r.w - 2, width(label, true) + 14), head - 3, true) + `<text class="glbl" x="${(r.x + 8).toFixed(1)}" y="${(r.y + 14).toFixed(1)}">${esc(label)}</text>`;
+      }
       const body = head ? { x: r.x + 2, y: r.y + head, w: r.w - 4, h: r.h - head - 2 } : { x: r.x + 1, y: r.y + 1, w: r.w - 2, h: r.h - 2 };
       for (const c of squarify(n.children, body)) draw(c.n, c, depth + 1);
     };

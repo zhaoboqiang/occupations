@@ -492,11 +492,11 @@ body.view-alt #canvasStage { height: clamp(440px, calc(100vh - 250px), 760px); }
 #catMap .lf { stroke: var(--surface); stroke-width: .6; cursor: pointer; transition: opacity .15s; }
 #catMap .lf:hover, #catMap .lf.on { stroke: var(--ink); stroke-width: 1.5; }
 #catMap .lf.dim { opacity: .22; }
-#catMap .glbl, #catMap .llbl {
-  fill: var(--ink); pointer-events: none; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round;
-}
-#catMap .glbl { font-size: 11.5px; font-weight: 600; }
-#catMap .llbl { font-size: 10.5px; }
+#catMap .plate { fill: #fbf9f5; fill-opacity: .8; pointer-events: none; }
+#catMap .plate.head { fill-opacity: .9; }
+#catMap .glbl, #catMap .llbl { fill: var(--ink); pointer-events: none; }
+#catMap .glbl { font-size: 12px; font-weight: 600; }
+#catMap .llbl { font-size: 11px; }
 .cat-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px 26px; border-top: 1px solid var(--hair-2); font-size: 12.5px; }
 .cat-crumb b { margin-right: 4px; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .cat-crumb .ar, .cat-path .ar { color: var(--faint); }

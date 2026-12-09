@@ -38,7 +38,7 @@ An interactive single-page timeline of how occupations emerge, derive from one a
 - The Full catalog view carries complete classifications, each with its own provenance:
   - **China's Dictionary**: MOHRSS's public draft of July 2022 (8 / 79 / 449 / 1,636). The edition promulgated in October 2022 (450 sub-categories, 1,639 occupations) added three occupations and one sub-category that have not been published item by item, so they are not included. The L (green) and S (digital) marks are those of the draft; English names are reference translations
   - **ISCO-08**: the ILO's own English names; Chinese names are reference translations
-  - **Lightcast**: compiled from the public occupation pages on Lightcast's website (LOT version 7.24.0: 28 / 182 / 808 / 1,834), enumerated through the site's own search. Lightcast calls this taxonomy proprietary and publishes no Chinese names; only the career areas have reference translations
+  - **Lightcast**: compiled from the public occupation pages on Lightcast's website (LOT version 7.24.0: 28 / 182 / 808 / 1,834), enumerated through the site's own search. Lightcast calls this taxonomy proprietary and publishes no Chinese names, so the Chinese names are reference translations
   - The three systems slice the finest level differently, so their counts cannot be added up or matched one to one
 
 Corrections are welcome as an issue or PR. The timeline data lives in `data.js`, the full classifications in `catalog-data.js`.
